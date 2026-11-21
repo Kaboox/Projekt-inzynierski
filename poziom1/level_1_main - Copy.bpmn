@@ -1,0 +1,2604 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Subprocess_1_L2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="ffa1f04" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collaboration_13raef4">
+    <bpmn:participant id="Participant_1pyt5ab" name="Cykl życia aplikacji mobilnej" processRef="Process_l5ilzgo" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_l5ilzgo" name="1. Pobranie i analiza zadań z backlogu (Scrum / Jira)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1c8o4hq">
+      <bpmn:lane id="Lane_10by03f">
+        <bpmn:flowNodeRef>StartEvent_SpecyfikacjaOdebrana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_PaczkaPrzekazana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_PobranieZadan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_Implementacja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_KompilacjaBuild</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_PodpisywanieDystrybucja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_WeryfikacjaCI</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_18pfytz" name="Proces projektowy UX/UI">
+        <bpmn:flowNodeRef>H_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_CatchMsg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_End</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>H_Sub6</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_0fy5qtt">
+        <bpmn:flowNodeRef>StartEvent_PaczkaWdrozona</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AplikacjaWydana</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_TestySmoke</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_WeryfikacjaDesignu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_PrzygotowanieMetadanych</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_WyslanieDoSklepow</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_WydanieProdukcyjne</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="H_Start" name="Zgłoszono potrzebę biznesową / wymagania">
+      <bpmn:outgoing>HF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:subProcess id="H_Sub1" name="Badania użytkowników i analiza wymagań (UX Discovery &#38; Research)">
+      <bpmn:incoming>HF1</bpmn:incoming>
+      <bpmn:outgoing>HF2</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_1" name="Zgłoszono potrzebę biznesową / wymagania">
+        <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_DeskResearch" name="Analiza wymagań biznesowych i materiałów źródłowych (Desk Research)">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="6" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_2</bpmn:outgoing>
+        <bpmn:property id="Property_1" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_1">
+          <bpmn:sourceRef>DataObjectRef_Brief</bpmn:sourceRef>
+          <bpmn:targetRef>Property_1</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_PlanResearch" name="Przygotowanie planu badań i narzędzi badawczych">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="1" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_2</bpmn:incoming>
+        <bpmn:incoming>Flow_Loop_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_ConductResearch" name="Przeprowadzenie badań z użytkownikami (IDI / ankiety)">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="2" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_SynthesizeData" name="Synteza danych badawczych i modelowanie użytkowników">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="3" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_5</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_1">
+          <bpmn:targetRef>DataObjectRef_Personas</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_Hypotheses" name="Czy hipotezy badawcze zostały potwierdzone?">
+        <bpmn:incoming>Flow_5</bpmn:incoming>
+        <bpmn:outgoing>Flow_Loop_No</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_DefineUserFlows" name="Zdefiniowanie kluczowych scenariuszy (User Stories &#38; Flows)">
+        <bpmn:extensionElements>
+          <zeebe:userTask />
+          <zeebe:formDefinition formId="4" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_Yes</bpmn:incoming>
+        <bpmn:outgoing>Flow_6</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_2">
+          <bpmn:targetRef>DataObjectRef_Flows</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_1" name="Wymagania i wiedza o użytkownikach zsyntetyzowane">
+        <bpmn:incoming>Flow_6</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_Brief" name="Brief projektowy / Wymagania" dataObjectRef="DataObject_04fdenq" />
+      <bpmn:dataObject id="DataObject_04fdenq" />
+      <bpmn:dataObjectReference id="DataObjectRef_Personas" name="Persony UX &#38; User Journey Maps" dataObjectRef="DataObject_0vsb3fg" />
+      <bpmn:dataObject id="DataObject_0vsb3fg" />
+      <bpmn:dataObjectReference id="DataObjectRef_Flows" name="Scenariusze użytkownika (User Flows)" dataObjectRef="DataObject_0v3w34a" />
+      <bpmn:dataObject id="DataObject_0v3w34a" />
+      <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_DeskResearch" />
+      <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_DeskResearch" targetRef="Task_PlanResearch" />
+      <bpmn:sequenceFlow id="Flow_Loop_No" name="Nie (Korekta założeń)" sourceRef="Gateway_Hypotheses" targetRef="Task_PlanResearch">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_PlanResearch" targetRef="Task_ConductResearch" />
+      <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ConductResearch" targetRef="Task_SynthesizeData" />
+      <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SynthesizeData" targetRef="Gateway_Hypotheses" />
+      <bpmn:sequenceFlow id="Flow_Yes" name="Tak" sourceRef="Gateway_Hypotheses" targetRef="Task_DefineUserFlows">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_DefineUserFlows" targetRef="EndEvent_1" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="H_Sub2" name="Projektowanie architektury informacji i makietowanie (Wireframing)">
+      <bpmn:incoming>HF2</bpmn:incoming>
+      <bpmn:outgoing>HF3</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_IA" name="Wymagania i wiedza o użytkownikach zsyntetyzowane">
+        <bpmn:outgoing>Flow_IA_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_Sitemap" name="Opracowanie architektury informacji (Sitemap / Drzewo nawigacji)">
+        <bpmn:incoming>Flow_IA_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_IA_2</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Sitemap">
+          <bpmn:targetRef>DataObjectRef_Sitemap</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_Sketches" name="Szkicowanie wstępnych koncepcji ekranów (Paper Prototyping)">
+        <bpmn:incoming>Flow_IA_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_IA_3</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:task id="Task_LowFi" name="Projektowanie makiet szkieletowych (Wireframes Low-Fi w Figmie)">
+        <bpmn:incoming>Flow_IA_3</bpmn:incoming>
+        <bpmn:incoming>Flow_IA_Loop_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_IA_4</bpmn:outgoing>
+        <bpmn:property id="Property_LowFi" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_FlowsIn">
+          <bpmn:sourceRef>DataObjectRef_UserFlowsIn</bpmn:sourceRef>
+          <bpmn:targetRef>Property_LowFi</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Wireframes">
+          <bpmn:targetRef>DataObjectRef_Wireframes</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_Review" name="Wewnętrzny przegląd projektowy (Design Review / Peer Review)">
+        <bpmn:incoming>Flow_IA_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_IA_5</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gateway_LowFi_Approval" name="Czy makiety Low-Fi spełniają wymagania i ergonomię?" default="Flow_IA_Yes">
+        <bpmn:incoming>Flow_IA_5</bpmn:incoming>
+        <bpmn:outgoing>Flow_IA_Loop_No</bpmn:outgoing>
+        <bpmn:outgoing>Flow_IA_Yes</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="EndEvent_IA" name="Makiety szkieletowe (Low-Fi) zatwierdzone do prototypowania">
+        <bpmn:incoming>Flow_IA_Yes</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_Sitemap" name="Struktura aplikacji / Sitemap" dataObjectRef="DataObject_0juw268" />
+      <bpmn:dataObject id="DataObject_0juw268" />
+      <bpmn:dataObjectReference id="DataObjectRef_UserFlowsIn" name="Scenariusze (User Flows)" dataObjectRef="DataObject_1q9ge59" />
+      <bpmn:dataObject id="DataObject_1q9ge59" />
+      <bpmn:dataObjectReference id="DataObjectRef_Wireframes" name="Komplet makiet Low-Fi (Figma)" dataObjectRef="DataObject_04s6t23" />
+      <bpmn:dataObject id="DataObject_04s6t23" />
+      <bpmn:sequenceFlow id="Flow_IA_1" sourceRef="StartEvent_IA" targetRef="Task_Sitemap" />
+      <bpmn:sequenceFlow id="Flow_IA_2" sourceRef="Task_Sitemap" targetRef="Task_Sketches" />
+      <bpmn:sequenceFlow id="Flow_IA_3" sourceRef="Task_Sketches" targetRef="Task_LowFi" />
+      <bpmn:sequenceFlow id="Flow_IA_Loop_No" name="Nie (Korekta makiet)" sourceRef="Gateway_LowFi_Approval" targetRef="Task_LowFi">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= makietyZatwierdzone = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_IA_4" sourceRef="Task_LowFi" targetRef="Task_Review" />
+      <bpmn:sequenceFlow id="Flow_IA_5" sourceRef="Task_Review" targetRef="Gateway_LowFi_Approval" />
+      <bpmn:sequenceFlow id="Flow_IA_Yes" name="Tak" sourceRef="Gateway_LowFi_Approval" targetRef="EndEvent_IA" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="H_Sub3" name="Prototypowanie i testy użyteczności (Usability Testing)">
+      <bpmn:incoming>HF3</bpmn:incoming>
+      <bpmn:outgoing>HF4</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_UT" name="Makiety szkieletowe (Low-Fi) zatwierdzone">
+        <bpmn:outgoing>Flow_UT_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_BuildPrototype" name="Budowa interaktywnego prototypu (Figma Prototype)">
+        <bpmn:incoming>Flow_UT_1</bpmn:incoming>
+        <bpmn:incoming>Flow_UT_Loop_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_UT_2</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Prototype">
+          <bpmn:targetRef>DataObjectRef_Prototype</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_PrepareScript" name="Opracowanie scenariusza i zadań testowych">
+        <bpmn:incoming>Flow_UT_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_UT_3</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Script">
+          <bpmn:targetRef>DataObjectRef_Script</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_ExecuteSessions" name="Przeprowadzenie sesji testów użyteczności z użytkownikami">
+        <bpmn:incoming>Flow_UT_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_UT_4</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:task id="Task_AnalyzeResults" name="Analiza wyników i identyfikacja problemów użyteczności (SUS / metryki)">
+        <bpmn:incoming>Flow_UT_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_UT_5</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Report">
+          <bpmn:targetRef>DataObjectRef_Report</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gateway_UT_Validation" name="Czy poziom użyteczności jest akceptowalny?" default="Flow_UT_Yes">
+        <bpmn:incoming>Flow_UT_5</bpmn:incoming>
+        <bpmn:outgoing>Flow_UT_Loop_No</bpmn:outgoing>
+        <bpmn:outgoing>Flow_UT_Yes</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="EndEvent_UT" name="Koncepcja zweryfikowana, rekomendacje wdrożone">
+        <bpmn:incoming>Flow_UT_Yes</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_Prototype" name="Interaktywny prototyp (Figma)" dataObjectRef="DataObject_1w76ot2" />
+      <bpmn:dataObject id="DataObject_1w76ot2" />
+      <bpmn:dataObjectReference id="DataObjectRef_Script" name="Scenariusz i metryki testowe" dataObjectRef="DataObject_1y3n66m" />
+      <bpmn:dataObject id="DataObject_1y3n66m" />
+      <bpmn:dataObjectReference id="DataObjectRef_Report" name="Raport z testów użyteczności (Rekomendacje)" dataObjectRef="DataObject_1aopnaj" />
+      <bpmn:dataObject id="DataObject_1aopnaj" />
+      <bpmn:sequenceFlow id="Flow_UT_1" sourceRef="StartEvent_UT" targetRef="Task_BuildPrototype" />
+      <bpmn:sequenceFlow id="Flow_UT_Loop_No" name="Nie (Wymagane poprawki UX)" sourceRef="Gateway_UT_Validation" targetRef="Task_BuildPrototype">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= uzytecznoscZaakceptowana = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_UT_2" sourceRef="Task_BuildPrototype" targetRef="Task_PrepareScript" />
+      <bpmn:sequenceFlow id="Flow_UT_3" sourceRef="Task_PrepareScript" targetRef="Task_ExecuteSessions" />
+      <bpmn:sequenceFlow id="Flow_UT_4" sourceRef="Task_ExecuteSessions" targetRef="Task_AnalyzeResults" />
+      <bpmn:sequenceFlow id="Flow_UT_5" sourceRef="Task_AnalyzeResults" targetRef="Gateway_UT_Validation" />
+      <bpmn:sequenceFlow id="Flow_UT_Yes" name="Tak" sourceRef="Gateway_UT_Validation" targetRef="EndEvent_UT" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="H_Sub4" name="Projektowanie interfejsu wizualnego i Design System (Mobile UI)">
+      <bpmn:incoming>HF4</bpmn:incoming>
+      <bpmn:outgoing>HF5</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_UI" name="Koncepcja zweryfikowana, rekomendacje wdrożone">
+        <bpmn:outgoing>Flow_UI_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_DefineTokens" name="Definicja stylów bazowych i Design Tokens (kolory, typografia, siatka)">
+        <bpmn:incoming>Flow_UI_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_UI_2</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Tokens">
+          <bpmn:targetRef>DataObjectRef_Tokens</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_BuildComponents" name="Budowa biblioteki komponentów atomowych i wariantów w Figmie">
+        <bpmn:incoming>Flow_UI_2</bpmn:incoming>
+        <bpmn:incoming>Flow_UI_Loop_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_UI_3</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Library">
+          <bpmn:targetRef>DataObjectRef_Library</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_DesignHiFi" name="Projektowanie widoków docelowych High-Fidelity (ekrany aplikacji)">
+        <bpmn:incoming>Flow_UI_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_UI_4</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_ScreensHiFi">
+          <bpmn:targetRef>DataObjectRef_ScreensHiFi</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_AuditAccessibility" name="Weryfikacja dostępności (WCAG) i standardów platformowych (HIG / Material)">
+        <bpmn:incoming>Flow_UI_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_UI_5</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gateway_UI_Validation" name="Czy interfejs spełnia standardy WCAG i Design Systemu?" default="Flow_UI_Yes">
+        <bpmn:incoming>Flow_UI_5</bpmn:incoming>
+        <bpmn:outgoing>Flow_UI_Loop_No</bpmn:outgoing>
+        <bpmn:outgoing>Flow_UI_Yes</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="EndEvent_UI" name="Kompletny interfejs High-Fi i Design System zatwierdzony">
+        <bpmn:incoming>Flow_UI_Yes</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_Tokens" name="Design Tokens (Figma / JSON)" dataObjectRef="DataObject_17m33qv" />
+      <bpmn:dataObject id="DataObject_17m33qv" />
+      <bpmn:dataObjectReference id="DataObjectRef_Library" name="Biblioteka komponentów (UI Kit)" dataObjectRef="DataObject_1hemacc" />
+      <bpmn:dataObject id="DataObject_1hemacc" />
+      <bpmn:dataObjectReference id="DataObjectRef_ScreensHiFi" name="Makiety High-Fidelity (Ekrany)" dataObjectRef="DataObject_17qs4so" />
+      <bpmn:dataObject id="DataObject_17qs4so" />
+      <bpmn:sequenceFlow id="Flow_UI_1" sourceRef="StartEvent_UI" targetRef="Task_DefineTokens" />
+      <bpmn:sequenceFlow id="Flow_UI_2" sourceRef="Task_DefineTokens" targetRef="Task_BuildComponents" />
+      <bpmn:sequenceFlow id="Flow_UI_Loop_No" name="Nie (Błędy WCAG / spójności)" sourceRef="Gateway_UI_Validation" targetRef="Task_BuildComponents">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= standardySpelnione = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_UI_3" sourceRef="Task_BuildComponents" targetRef="Task_DesignHiFi" />
+      <bpmn:sequenceFlow id="Flow_UI_4" sourceRef="Task_DesignHiFi" targetRef="Task_AuditAccessibility" />
+      <bpmn:sequenceFlow id="Flow_UI_5" sourceRef="Task_AuditAccessibility" targetRef="Gateway_UI_Validation" />
+      <bpmn:sequenceFlow id="Flow_UI_Yes" name="Tak" sourceRef="Gateway_UI_Validation" targetRef="EndEvent_UI" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="H_Sub5" name="Przygotowanie specyfikacji i przekazanie do wdrożenia (Design Handoff)">
+      <bpmn:incoming>HF5</bpmn:incoming>
+      <bpmn:outgoing>HF6</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Handoff" name="Kompletny interfejs High-Fi i Design System zatwierdzony">
+        <bpmn:outgoing>Flow_Handoff_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_AnnotateSpecs" name="Uzupełnienie specyfikacji technicznej w Figmie (wymiary, zachowania, stany pusty/błąd)">
+        <bpmn:incoming>Flow_Handoff_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_Handoff_2</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_DevSpecs">
+          <bpmn:targetRef>DataObjectRef_DevSpecs</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_ExportAssets" name="Eksport assetów graficznych i wygenerowanie tokenów (SVG, JSON, Style Dictionary)">
+        <bpmn:incoming>Flow_Handoff_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_Handoff_3</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_AssetsTokens">
+          <bpmn:targetRef>DataObjectRef_AssetsTokens</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_FeasibilityReview" name="Spotkanie techniczne i weryfikacja wykonalności z deweloperem (Feasibility Check)">
+        <bpmn:incoming>Flow_Handoff_3</bpmn:incoming>
+        <bpmn:incoming>Flow_Handoff_Loop_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_Handoff_4</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gateway_Handoff_Approved" name="Czy specyfikacja została zaakceptowana przez zespół dev?" default="Flow_Handoff_Yes">
+        <bpmn:incoming>Flow_Handoff_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_Handoff_Loop_No</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Handoff_Yes</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:task id="Task_CreateTasks" name="Wystawienie i opisanie zadań wdrożeniowych w backlogu (Jira / GitHub Issues)">
+        <bpmn:incoming>Flow_Handoff_Yes</bpmn:incoming>
+        <bpmn:outgoing>Flow_Handoff_5</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_JiraIssues">
+          <bpmn:targetRef>DataObjectRef_JiraIssues</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:endEvent id="EndEvent_Handoff" name="Specyfikacja i komponenty przekazane do wdrożenia">
+        <bpmn:incoming>Flow_Handoff_5</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_DevSpecs" name="Specyfikacja w Figmie (Dev Mode)" dataObjectRef="DataObject_11skwh8" />
+      <bpmn:dataObject id="DataObject_11skwh8" />
+      <bpmn:dataObjectReference id="DataObjectRef_AssetsTokens" name="Paczka assetów i tokenów (JSON/SVG)" dataObjectRef="DataObject_0uo5k95" />
+      <bpmn:dataObject id="DataObject_0uo5k95" />
+      <bpmn:dataObjectReference id="DataObjectRef_JiraIssues" name="Zadania wdrożeniowe w backlogu" dataObjectRef="DataObject_1eeb3bb" />
+      <bpmn:dataObject id="DataObject_1eeb3bb" />
+      <bpmn:sequenceFlow id="Flow_Handoff_1" sourceRef="StartEvent_Handoff" targetRef="Task_AnnotateSpecs" />
+      <bpmn:sequenceFlow id="Flow_Handoff_2" sourceRef="Task_AnnotateSpecs" targetRef="Task_ExportAssets" />
+      <bpmn:sequenceFlow id="Flow_Handoff_3" sourceRef="Task_ExportAssets" targetRef="Task_FeasibilityReview" />
+      <bpmn:sequenceFlow id="Flow_Handoff_Loop_No" name="Nie (Brakujące stany / poprawki)" sourceRef="Gateway_Handoff_Approved" targetRef="Task_FeasibilityReview">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= handoffZaakceptowany = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Handoff_4" sourceRef="Task_FeasibilityReview" targetRef="Gateway_Handoff_Approved" />
+      <bpmn:sequenceFlow id="Flow_Handoff_Yes" name="Tak" sourceRef="Gateway_Handoff_Approved" targetRef="Task_CreateTasks" />
+      <bpmn:sequenceFlow id="Flow_Handoff_5" sourceRef="Task_CreateTasks" targetRef="EndEvent_Handoff" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="H_Sub6" name="Nadzór autorski i weryfikacja spójności wdrożenia (Design QA)">
+      <bpmn:incoming>HF7</bpmn:incoming>
+      <bpmn:outgoing>HF8</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_DQA" name="Otrzymano wersję deweloperską / testową">
+        <bpmn:outgoing>Flow_DQA_1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_PrepareChecklist" name="Przygotowanie checklisty weryfikacyjnej UI/UX (layout, typografia, animacje)">
+        <bpmn:incoming>Flow_DQA_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_DQA_2</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Checklist">
+          <bpmn:targetRef>DataObjectRef_Checklist</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_InspectApp" name="Inspekcja wizualna i funkcjonalna aplikacji na urządzeniach testowych">
+        <bpmn:incoming>Flow_DQA_2</bpmn:incoming>
+        <bpmn:incoming>Flow_DQA_Loop_Recheck</bpmn:incoming>
+        <bpmn:outgoing>Flow_DQA_3</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="Gateway_DQA_Match" name="Czy zaimplementowany interfejs jest w 100% zgodny z Figmą?" default="Flow_DQA_Yes">
+        <bpmn:incoming>Flow_DQA_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_DQA_Yes</bpmn:outgoing>
+        <bpmn:outgoing>Flow_DQA_No</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:task id="Task_LogDiscrepancies" name="Zgłoszenie defektów wizualnych w trackerze (UI Bugs &#38; Screen Diff)">
+        <bpmn:incoming>Flow_DQA_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_DQA_Loop_Recheck</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_BugReport">
+          <bpmn:targetRef>DataObjectRef_BugReport</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:task id="Task_SignOff" name="Formalna akceptacja i zatwierdzenie zgodności interfejsu (Design Sign-off)">
+        <bpmn:incoming>Flow_DQA_Yes</bpmn:incoming>
+        <bpmn:outgoing>Flow_DQA_End</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_SignOffDoc">
+          <bpmn:targetRef>DataObjectRef_SignOffDoc</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:task>
+      <bpmn:endEvent id="EndEvent_DQA" name="Zaakceptowano zgodność interfejsu ze specyfikacją UI/UX">
+        <bpmn:incoming>Flow_DQA_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_Checklist" name="Checklista weryfikacji Design QA" dataObjectRef="DataObject_1g2e7qd" />
+      <bpmn:dataObject id="DataObject_1g2e7qd" />
+      <bpmn:dataObjectReference id="DataObjectRef_BugReport" name="Zgłoszenia defektów UI (Jira / GitHub)" dataObjectRef="DataObject_0hw5a8b" />
+      <bpmn:dataObject id="DataObject_0hw5a8b" />
+      <bpmn:dataObjectReference id="DataObjectRef_SignOffDoc" name="Protokół odbioru UI / Design Sign-off" dataObjectRef="DataObject_0nsqngf" />
+      <bpmn:dataObject id="DataObject_0nsqngf" />
+      <bpmn:sequenceFlow id="Flow_DQA_1" sourceRef="StartEvent_DQA" targetRef="Task_PrepareChecklist" />
+      <bpmn:sequenceFlow id="Flow_DQA_2" sourceRef="Task_PrepareChecklist" targetRef="Task_InspectApp" />
+      <bpmn:sequenceFlow id="Flow_DQA_Loop_Recheck" sourceRef="Task_LogDiscrepancies" targetRef="Task_InspectApp" />
+      <bpmn:sequenceFlow id="Flow_DQA_3" sourceRef="Task_InspectApp" targetRef="Gateway_DQA_Match" />
+      <bpmn:sequenceFlow id="Flow_DQA_Yes" name="Tak (Brak rozbieżności)" sourceRef="Gateway_DQA_Match" targetRef="Task_SignOff" />
+      <bpmn:sequenceFlow id="Flow_DQA_No" name="Nie (Wykryto błędy UI)" sourceRef="Gateway_DQA_Match" targetRef="Task_LogDiscrepancies">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= uiZgodne = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_DQA_End" sourceRef="Task_SignOff" targetRef="EndEvent_DQA" />
+    </bpmn:subProcess>
+    <bpmn:intermediateCatchEvent id="H_CatchMsg" name="Otrzymano wersję deweloperska / testowa">
+      <bpmn:incoming>HF6</bpmn:incoming>
+      <bpmn:outgoing>HF7</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_05bw6fb" messageRef="Message_3ckoo57" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="SubProcess_PobranieZadan" name="1. Pobranie i analiza zadań z backlogu (Scrum / Jira)">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Sub1" name="Specyfikacja z Handoffu UI/UX dostępna w backlogu">
+        <bpmn:outgoing>Flow_Sub1_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:dataObjectReference id="DataObjectRef_DesignTokens" name="Zadania wdrożeniowe i Design Tokens (JSON)" dataObjectRef="DataObject_1b1mtm8" />
+      <bpmn:dataObject id="DataObject_1b1mtm8" />
+      <bpmn:userTask id="UserTask_PobranieZgloszenia" name="Pobranie zgłoszenia z backlogu sprintu (Jira)">
+        <bpmn:incoming>Flow_Sub1_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_02</bpmn:outgoing>
+        <bpmn:property id="Property_1r8bywh" name="__targetRef_property" />
+        <bpmn:property id="Property_0p74xdo" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_01">
+          <bpmn:sourceRef>DataObjectRef_DesignTokens</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0p74xdo</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_Merge_Sub1">
+        <bpmn:incoming>Flow_Sub1_02</bpmn:incoming>
+        <bpmn:incoming>Flow_Sub1_LoopBack</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_03</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="UserTask_WeryfikacjaMakiet" name="Weryfikacja kompletności makiet i wymagań technicznych">
+        <bpmn:incoming>Flow_Sub1_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_04</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_Decision_Sub1" name="Czy specyfikacja i makiety są kompletne?">
+        <bpmn:incoming>Flow_Sub1_04</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_Yes</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Sub1_No</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="UserTask_Doprecyzowanie" name="Doprecyzowanie braków i uwag z zespołem UI/UX">
+        <bpmn:incoming>Flow_Sub1_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_LoopBack</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="UserTask_UtworzenieGalezi" name="Utworzenie lokalnej gałęzi kodu dla zadania (Git Feature Branch)">
+        <bpmn:incoming>Flow_Sub1_Yes</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub1_05</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_Sub1" name="Zadanie przygotowane do implementacji w środowisku dev">
+        <bpmn:incoming>Flow_Sub1_05</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub1_01" sourceRef="StartEvent_Sub1" targetRef="UserTask_PobranieZgloszenia" />
+      <bpmn:sequenceFlow id="Flow_Sub1_02" sourceRef="UserTask_PobranieZgloszenia" targetRef="Gateway_Merge_Sub1" />
+      <bpmn:sequenceFlow id="Flow_Sub1_LoopBack" sourceRef="UserTask_Doprecyzowanie" targetRef="Gateway_Merge_Sub1" />
+      <bpmn:sequenceFlow id="Flow_Sub1_03" sourceRef="Gateway_Merge_Sub1" targetRef="UserTask_WeryfikacjaMakiet" />
+      <bpmn:sequenceFlow id="Flow_Sub1_04" sourceRef="UserTask_WeryfikacjaMakiet" targetRef="Gateway_Decision_Sub1" />
+      <bpmn:sequenceFlow id="Flow_Sub1_Yes" name="Tak" sourceRef="Gateway_Decision_Sub1" targetRef="UserTask_UtworzenieGalezi" />
+      <bpmn:sequenceFlow id="Flow_Sub1_No" name="Nie (braki)" sourceRef="Gateway_Decision_Sub1" targetRef="UserTask_Doprecyzowanie" />
+      <bpmn:sequenceFlow id="Flow_Sub1_05" sourceRef="UserTask_UtworzenieGalezi" targetRef="EndEvent_Sub1" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_Implementacja" name="2. Implementacja widoków i logiki aplikacji (Git Flow)">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Sub2" name="Zadanie przygotowane do implementacji w środowisku dev">
+        <bpmn:outgoing>Flow_Sub2_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="UserTask_TworzenieUI" name="Tworzenie struktur interfejsu użytkownika (UI / Views)">
+        <bpmn:incoming>Flow_Sub2_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_02</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="UserTask_ImplementacjaLogiki" name="Implementacja logiki biznesowej i integracja z API">
+        <bpmn:incoming>Flow_Sub2_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_03</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="UserTask_TestyLokalne" name="Przeprowadzenie lokalnych testów jednostkowych i weryfikacja kodu">
+        <bpmn:incoming>Flow_Sub2_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_04</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_Merge_Sub2">
+        <bpmn:incoming>Flow_Sub2_04</bpmn:incoming>
+        <bpmn:incoming>Flow_Sub2_LoopBack</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_05</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="UserTask_PullRequest" name="Utworzenie / aktualizacja Pull Requesta (PR) oraz Code Review">
+        <bpmn:incoming>Flow_Sub2_05</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_06</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_Decision_Sub2" name="Czy Code Review zakończone akceptacją?">
+        <bpmn:incoming>Flow_Sub2_06</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_Yes</bpmn:outgoing>
+        <bpmn:outgoing>Flow_Sub2_No</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="UserTask_PoprawkiCR" name="Wprowadzenie poprawek w kodzie po uwagach z Code Review">
+        <bpmn:incoming>Flow_Sub2_No</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_LoopBack</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="UserTask_ScalenieKodu" name="Scalenie gałęzi feature do gałęzi deweloperskiej / integracyjnej">
+        <bpmn:incoming>Flow_Sub2_Yes</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub2_07</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_Sub2" name="Kod aplikacji scalony i gotowy do weryfikacji w CI">
+        <bpmn:incoming>Flow_Sub2_07</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub2_01" sourceRef="StartEvent_Sub2" targetRef="UserTask_TworzenieUI" />
+      <bpmn:sequenceFlow id="Flow_Sub2_02" sourceRef="UserTask_TworzenieUI" targetRef="UserTask_ImplementacjaLogiki" />
+      <bpmn:sequenceFlow id="Flow_Sub2_03" sourceRef="UserTask_ImplementacjaLogiki" targetRef="UserTask_TestyLokalne" />
+      <bpmn:sequenceFlow id="Flow_Sub2_04" sourceRef="UserTask_TestyLokalne" targetRef="Gateway_Merge_Sub2" />
+      <bpmn:sequenceFlow id="Flow_Sub2_LoopBack" sourceRef="UserTask_PoprawkiCR" targetRef="Gateway_Merge_Sub2" />
+      <bpmn:sequenceFlow id="Flow_Sub2_05" sourceRef="Gateway_Merge_Sub2" targetRef="UserTask_PullRequest" />
+      <bpmn:sequenceFlow id="Flow_Sub2_06" sourceRef="UserTask_PullRequest" targetRef="Gateway_Decision_Sub2" />
+      <bpmn:sequenceFlow id="Flow_Sub2_Yes" name="Tak" sourceRef="Gateway_Decision_Sub2" targetRef="UserTask_ScalenieKodu" />
+      <bpmn:sequenceFlow id="Flow_Sub2_No" name="Nie (uwagi)" sourceRef="Gateway_Decision_Sub2" targetRef="UserTask_PoprawkiCR" />
+      <bpmn:sequenceFlow id="Flow_Sub2_07" sourceRef="UserTask_ScalenieKodu" targetRef="EndEvent_Sub2" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_TestySmoke" name="1. Przeprowadzenie testów funkcjonalnych i smoke na fizycznych urządzeniach testowych">
+      <bpmn:incoming>Flow_L1_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_L1_02</bpmn:outgoing>
+      <bpmn:dataObjectReference id="DataObjectRef_Scenariusze" name="Scenariusze testowe i kryteria akceptacji" dataObjectRef="DataObject_1kx3btw" />
+      <bpmn:dataObject id="DataObject_1kx3btw" />
+      <bpmn:dataObjectReference id="DataObjectRef_Raport" name="Raport z testów jakościowych i smoke" dataObjectRef="DataObject_0x1yt10" />
+      <bpmn:dataObject id="DataObject_0x1yt10" />
+      <bpmn:startEvent id="StartEvent_PaczkaStaging" name="Paczka instalacyjna wdrożona na środowisko Staging">
+        <bpmn:outgoing>Flow_Start_to_Task1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_PrzygotowanieUrzadzen" name="Przygotowanie urządzeń testowych (iOS/Android) i instalacja buildu">
+        <bpmn:incoming>Flow_Start_to_Task1</bpmn:incoming>
+        <bpmn:outgoing>Flow_Task1_to_Task2</bpmn:outgoing>
+        <bpmn:property id="Property_Task1" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_Scenariusze">
+          <bpmn:sourceRef>DataObjectRef_Scenariusze</bpmn:sourceRef>
+          <bpmn:targetRef>Property_Task1</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_WykonanieTestow" name="Wykonanie testów manualnych, funkcjonalnych oraz procedury smoke">
+        <bpmn:incoming>Flow_Task1_to_Task2</bpmn:incoming>
+        <bpmn:outgoing>Flow_Task2_to_GW1</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_BledyKrytyczne" name="Czy wykryto błędy blokujące (Bugi krytyczne)?" default="Flow_GW1_Nie">
+        <bpmn:incoming>Flow_Task2_to_GW1</bpmn:incoming>
+        <bpmn:outgoing>Flow_GW1_Nie</bpmn:outgoing>
+        <bpmn:outgoing>Flow_GW1_Tak</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_ZgloszenieDefektu" name="Zgłoszenie defektów w backlogu (Jira/GitHub Bug Report)">
+        <bpmn:incoming>Flow_GW1_Tak</bpmn:incoming>
+        <bpmn:outgoing>Flow_Zgloszenie_to_EndError</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_BledyKrytyczne" name="Testy odrzucone - wykryto błędy blokujące">
+        <bpmn:incoming>Flow_Zgloszenie_to_EndError</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDef_CriticalBug" errorRef="Error_CriticalBug" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="Task_DokumentacjaWynikow" name="Udokumentowanie wyników testów i zatwierdzenie stabilności buildu">
+        <bpmn:incoming>Flow_GW1_Nie</bpmn:incoming>
+        <bpmn:outgoing>Flow_Task3_to_End</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_Raport">
+          <bpmn:targetRef>DataObjectRef_Raport</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_TestyZaliczone" name="Testy jakościowe zakończone sukcesem">
+        <bpmn:incoming>Flow_Task3_to_End</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Start_to_Task1" sourceRef="StartEvent_PaczkaStaging" targetRef="Task_PrzygotowanieUrzadzen" />
+      <bpmn:sequenceFlow id="Flow_Task1_to_Task2" sourceRef="Task_PrzygotowanieUrzadzen" targetRef="Task_WykonanieTestow" />
+      <bpmn:sequenceFlow id="Flow_Task2_to_GW1" sourceRef="Task_WykonanieTestow" targetRef="Gateway_BledyKrytyczne" />
+      <bpmn:sequenceFlow id="Flow_GW1_Nie" name="Nie" sourceRef="Gateway_BledyKrytyczne" targetRef="Task_DokumentacjaWynikow" />
+      <bpmn:sequenceFlow id="Flow_GW1_Tak" name="Tak (Wykryto defekty)" sourceRef="Gateway_BledyKrytyczne" targetRef="Task_ZgloszenieDefektu">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= bledyBlokujace = true</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_Zgloszenie_to_EndError" sourceRef="Task_ZgloszenieDefektu" targetRef="EndEvent_BledyKrytyczne" />
+      <bpmn:sequenceFlow id="Flow_Task3_to_End" sourceRef="Task_DokumentacjaWynikow" targetRef="EndEvent_TestyZaliczone" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_WeryfikacjaDesignu" name="2. Weryfikacja formalnej akceptacji wizualnej (Design Sign-off od Huberta)">
+      <bpmn:incoming>Flow_L1_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_L1_03</bpmn:outgoing>
+      <bpmn:dataObjectReference id="DataObjectRef_SpecyfikacjaFigma" name="Specyfikacja interfejsu i design tokens (Figma)" dataObjectRef="DataObject_0ubsuib" />
+      <bpmn:dataObject id="DataObject_0ubsuib" />
+      <bpmn:dataObjectReference id="DataObjectRef_RaportSignOff" name="Protokół akceptacji wizualnej (Design Sign-off Report)" dataObjectRef="DataObject_012lha2" />
+      <bpmn:dataObject id="DataObject_012lha2" />
+      <bpmn:startEvent id="StartEvent_TestyFunkcjonalneZakondzone" name="Zakończono testy funkcjonalne i smoke">
+        <bpmn:outgoing>Flow_00mmxdx</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_PobranieMakiet" name="Pobranie najnowszych makiet UI i specyfikacji z Handoffu Huberta (Figma)">
+        <bpmn:incoming>Flow_00mmxdx</bpmn:incoming>
+        <bpmn:outgoing>Flow_0fbngd4</bpmn:outgoing>
+        <bpmn:property id="Property_0sgotxd" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_Figma">
+          <bpmn:sourceRef>DataObjectRef_SpecyfikacjaFigma</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0sgotxd</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_AudytUI" name="Przeprowadzenie audytu zgodności wizualnej (Pixel-Perfect &#38; UI Audit)">
+        <bpmn:incoming>Flow_0fbngd4</bpmn:incoming>
+        <bpmn:outgoing>Flow_0pgzl7k</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_CzyZgodnoscUI" name="Czy interfejs jest w 100% zgodny ze specyfikacją UI/UX Huberta?" default="Flow_0jg4jz9">
+        <bpmn:incoming>Flow_0pgzl7k</bpmn:incoming>
+        <bpmn:outgoing>Flow_0jg4jz9</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0hpk7za</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_ZgloszenieRozbieznosciUI" name="Zgłoszenie uwag wizualnych i rozbieżności UI w Figmie/Jirze">
+        <bpmn:incoming>Flow_0hpk7za</bpmn:incoming>
+        <bpmn:outgoing>Flow_1pn5oix</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_OdrzucenieDesignu" name="Odrzucenie buildu - rozbieżności ze specyfikacją UI/UX">
+        <bpmn:incoming>Flow_1pn5oix</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDef_DesignRejected" errorRef="Error_DesignRejected" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="Task_FormalnySignOff" name="Uzyskanie formalnego zatwierdzenia akceptacji wizualnej (Design Sign-off)">
+        <bpmn:incoming>Flow_0jg4jz9</bpmn:incoming>
+        <bpmn:outgoing>Flow_1b1r0oa</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_SignOff">
+          <bpmn:targetRef>DataObjectRef_RaportSignOff</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_DesignQAPassed" name="Akceptacja wizualna przyznana (Design QA Passed)">
+        <bpmn:incoming>Flow_1b1r0oa</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_00mmxdx" sourceRef="StartEvent_TestyFunkcjonalneZakondzone" targetRef="Task_PobranieMakiet" />
+      <bpmn:sequenceFlow id="Flow_0fbngd4" sourceRef="Task_PobranieMakiet" targetRef="Task_AudytUI" />
+      <bpmn:sequenceFlow id="Flow_0pgzl7k" sourceRef="Task_AudytUI" targetRef="Gateway_CzyZgodnoscUI" />
+      <bpmn:sequenceFlow id="Flow_0jg4jz9" name="Tak" sourceRef="Gateway_CzyZgodnoscUI" targetRef="Task_FormalnySignOff" />
+      <bpmn:sequenceFlow id="Flow_0hpk7za" name="Nie (powód odrzucenia/korekty)" sourceRef="Gateway_CzyZgodnoscUI" targetRef="Task_ZgloszenieRozbieznosciUI">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= uiZgodne = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1pn5oix" sourceRef="Task_ZgloszenieRozbieznosciUI" targetRef="EndEvent_OdrzucenieDesignu" />
+      <bpmn:sequenceFlow id="Flow_1b1r0oa" sourceRef="Task_FormalnySignOff" targetRef="EndEvent_DesignQAPassed" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_PrzygotowanieMetadanych" name="3. Przygotowanie metadanych wydania w konsolach (Screenshots, Release Notes, wersja)">
+      <bpmn:incoming>Flow_L1_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_L1_04</bpmn:outgoing>
+      <bpmn:dataObjectReference id="DataObjectRef_RawStoreAssets" name="Materiały promocyjne i opis zmian (Store Assets &#38; Release Notes)" dataObjectRef="DataObject_0t7ninf" />
+      <bpmn:dataObject id="DataObject_0t7ninf" />
+      <bpmn:dataObjectReference id="DataObjectRef_ConfiguredMetadata" name="Zatwierdzony komplet metadanych wydania (Configured Store Metadata)" dataObjectRef="DataObject_03fmvif" />
+      <bpmn:dataObject id="DataObject_03fmvif" />
+      <bpmn:startEvent id="StartEvent_DesignSignOffDone" name="Zatwierdzono Design Sign-off">
+        <bpmn:outgoing>Flow_0ub1981</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_PobranieZasobow" name="Pobranie zasobów wizualnych i tekstu zmian z backlogu wydania">
+        <bpmn:incoming>Flow_0ub1981</bpmn:incoming>
+        <bpmn:outgoing>Flow_04o0dzj</bpmn:outgoing>
+        <bpmn:property id="Property_1wez6i6" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_RawAssets">
+          <bpmn:sourceRef>DataObjectRef_RawStoreAssets</bpmn:sourceRef>
+          <bpmn:targetRef>Property_1wez6i6</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_WprowadzenieMetadanych" name="Wprowadzenie metadanych i zaktualizowanie numeru wersji w konsolach (Google Play / App Store)">
+        <bpmn:incoming>Flow_04o0dzj</bpmn:incoming>
+        <bpmn:outgoing>Flow_1mhb0eu</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_CzyMetadanePoprawne" name="Czy metadane oraz zrzuty ekranu spełniają formalne wymogi sklepów?" default="Flow_1f8urw4">
+        <bpmn:incoming>Flow_1mhb0eu</bpmn:incoming>
+        <bpmn:outgoing>Flow_1f8urw4</bpmn:outgoing>
+        <bpmn:outgoing>Flow_1rc0675</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_PoprawaMetadanych" name="Zgłoszenie błędów konfiguracji i uaktualnienie metadanych w konsoli">
+        <bpmn:incoming>Flow_1rc0675</bpmn:incoming>
+        <bpmn:outgoing>Flow_0wwmy5e</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_BledyMetadanych" name="Odrzucenie konfiguracji - niespełnione wymogi konsoli">
+        <bpmn:incoming>Flow_0wwmy5e</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDef_MetadataInvalid" errorRef="Error_MetadataInvalid" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="Task_ZamrozenieMetadanych" name="Zapisanie i zamrożenie wersji metadanych wydania (Release Draft Ready)">
+        <bpmn:incoming>Flow_1f8urw4</bpmn:incoming>
+        <bpmn:outgoing>Flow_18hz1eb</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_ConfiguredMetadata">
+          <bpmn:targetRef>DataObjectRef_ConfiguredMetadata</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_MetadaneGotowe" name="Metadane wydania przygotowane i gotowe do weryfikacji">
+        <bpmn:incoming>Flow_18hz1eb</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_0ub1981" sourceRef="StartEvent_DesignSignOffDone" targetRef="Task_PobranieZasobow" />
+      <bpmn:sequenceFlow id="Flow_04o0dzj" sourceRef="Task_PobranieZasobow" targetRef="Task_WprowadzenieMetadanych" />
+      <bpmn:sequenceFlow id="Flow_1mhb0eu" sourceRef="Task_WprowadzenieMetadanych" targetRef="Gateway_CzyMetadanePoprawne" />
+      <bpmn:sequenceFlow id="Flow_1f8urw4" name="Tak" sourceRef="Gateway_CzyMetadanePoprawne" targetRef="Task_ZamrozenieMetadanych" />
+      <bpmn:sequenceFlow id="Flow_1rc0675" name="Nie (powód odrzucenia/korekty)" sourceRef="Gateway_CzyMetadanePoprawne" targetRef="Task_PoprawaMetadanych">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= metadanePoprawne = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_0wwmy5e" sourceRef="Task_PoprawaMetadanych" targetRef="EndEvent_BledyMetadanych" />
+      <bpmn:sequenceFlow id="Flow_18hz1eb" sourceRef="Task_ZamrozenieMetadanych" targetRef="EndEvent_MetadaneGotowe" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_WyslanieDoSklepow" name="4. Wysłanie kompilacji do weryfikacji w sklepach (Google Play Console / App Store Connect)">
+      <bpmn:incoming>Flow_L1_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_L1_05</bpmn:outgoing>
+      <bpmn:dataObjectReference id="DataObjectRef_BuildAndMetadata" name="Zatwierdzony komplet metadanych i paczek wydania" dataObjectRef="DataObject_1rfe0do" />
+      <bpmn:dataObject id="DataObject_1rfe0do" />
+      <bpmn:dataObjectReference id="DataObjectRef_StoreApproval" name="Potwierdzenie zatwierdzenia kompilacji przez sklepy (Store Approval Confirmation)" dataObjectRef="DataObject_0wgt7bl" />
+      <bpmn:dataObject id="DataObject_0wgt7bl" />
+      <bpmn:startEvent id="StartEvent_MetadaneGotowe" name="Metadane wydania przygotowane">
+        <bpmn:outgoing>Flow_1dng9p3</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_WyslanieDoSklepu" name="Wysłanie paczek instalacyjnych (.aab / .ipa) oraz metadanych do weryfikacji (Submit for Review)">
+        <bpmn:incoming>Flow_1dng9p3</bpmn:incoming>
+        <bpmn:outgoing>Flow_0bick2f</bpmn:outgoing>
+        <bpmn:property id="Property_0agm1cm" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_BuildAndMetadata">
+          <bpmn:sourceRef>DataObjectRef_BuildAndMetadata</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0agm1cm</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_MonitoringStatusu" name="Monitorowanie statusu przeglądu w konsolach (App Store Review &#38; Google Play Review)">
+        <bpmn:incoming>Flow_0bick2f</bpmn:incoming>
+        <bpmn:outgoing>Flow_1bs5ddp</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_CzyCertyfikacjaZaliczona" name="Czy aplikacja przeszła pomyślnie certyfikację sklepów (Store Review)?" default="Flow_1knpqle">
+        <bpmn:incoming>Flow_1bs5ddp</bpmn:incoming>
+        <bpmn:outgoing>Flow_1knpqle</bpmn:outgoing>
+        <bpmn:outgoing>Flow_04rlmr1</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_ZgloszenieOdrzucenia" name="Zgłoszenie przyczyn odrzucenia (Rejection Reasons) do zespołu deweloperskiego">
+        <bpmn:incoming>Flow_04rlmr1</bpmn:incoming>
+        <bpmn:outgoing>Flow_1w1wrrh</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_OdrzuceniePrzezSklep" name="Certyfikacja odrzucona przez sklep (Store Rejection)">
+        <bpmn:incoming>Flow_1w1wrrh</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDef_StoreRejected" errorRef="Error_StoreRejected" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="Task_PotwierdzenieStatusu" name="Uzyskanie statusu gotowości do publikacji produkcyjnej (Pending Developer Release / Ready for Publish)">
+        <bpmn:incoming>Flow_1knpqle</bpmn:incoming>
+        <bpmn:outgoing>Flow_0pcoiz8</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_StoreApproval">
+          <bpmn:targetRef>DataObjectRef_StoreApproval</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_CertyfikacjaZaliczona" name="Aplikacja pomyślnie zweryfikowana przez sklepy i gotowa do publikacji">
+        <bpmn:incoming>Flow_0pcoiz8</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1dng9p3" sourceRef="StartEvent_MetadaneGotowe" targetRef="Task_WyslanieDoSklepu" />
+      <bpmn:sequenceFlow id="Flow_0bick2f" sourceRef="Task_WyslanieDoSklepu" targetRef="Task_MonitoringStatusu" />
+      <bpmn:sequenceFlow id="Flow_1bs5ddp" sourceRef="Task_MonitoringStatusu" targetRef="Gateway_CzyCertyfikacjaZaliczona" />
+      <bpmn:sequenceFlow id="Flow_1knpqle" name="Tak" sourceRef="Gateway_CzyCertyfikacjaZaliczona" targetRef="Task_PotwierdzenieStatusu" />
+      <bpmn:sequenceFlow id="Flow_04rlmr1" name="Nie (powód odrzucenia/korekty)" sourceRef="Gateway_CzyCertyfikacjaZaliczona" targetRef="Task_ZgloszenieOdrzucenia">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= certyfikacjaZaliczona = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1w1wrrh" sourceRef="Task_ZgloszenieOdrzucenia" targetRef="EndEvent_OdrzuceniePrzezSklep" />
+      <bpmn:sequenceFlow id="Flow_0pcoiz8" sourceRef="Task_PotwierdzenieStatusu" targetRef="EndEvent_CertyfikacjaZaliczona" />
+    </bpmn:subProcess>
+    <bpmn:startEvent id="StartEvent_PaczkaWdrozona" name="Paczka instalacyjna wdrożona na środowisko Staging">
+      <bpmn:outgoing>Flow_L1_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:subProcess id="SubProcess_KompilacjaBuild" name="4. Kompilacja i generowanie paczek binarnych (Build Process)">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Sub4" name="Kod aplikacji pomyślnie zebrany i przetestowany w CI">
+        <bpmn:outgoing>Flow_Sub4_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="ServiceTask_PobranieZaleznosci" name="Przygotowanie środowiska i pobranie zależności (npm / gradle)">
+        <bpmn:incoming>Flow_Sub4_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub4_02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="ServiceTask_KompilacjaAndroid" name="Kompilacja pliku binarnego Android (Unsigned APK/AAB)">
+        <bpmn:incoming>Flow_Sub4_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub4_03</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="ServiceTask_KompilacjaIOS" name="Kompilacja pliku binarnego iOS (Unsigned XCArchive)">
+        <bpmn:incoming>Flow_Sub4_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub4_04</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndEvent_Sub4" name="Niepodpisane paczki binarne wygenerowane pomyślnie">
+        <bpmn:incoming>Flow_Sub4_04</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub4_01" sourceRef="StartEvent_Sub4" targetRef="ServiceTask_PobranieZaleznosci" />
+      <bpmn:sequenceFlow id="Flow_Sub4_02" sourceRef="ServiceTask_PobranieZaleznosci" targetRef="ServiceTask_KompilacjaAndroid" />
+      <bpmn:sequenceFlow id="Flow_Sub4_03" sourceRef="ServiceTask_KompilacjaAndroid" targetRef="ServiceTask_KompilacjaIOS" />
+      <bpmn:sequenceFlow id="Flow_Sub4_04" sourceRef="ServiceTask_KompilacjaIOS" targetRef="EndEvent_Sub4" />
+    </bpmn:subProcess>
+    <bpmn:startEvent id="StartEvent_SpecyfikacjaOdebrana" name="Odebrano specyfikację z Handoffu UI/UX">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:endEvent id="H_End" name="Zaakceptowano zgodność interfejsu ze specyfikacją UI/UX">
+      <bpmn:incoming>HF8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_PaczkaPrzekazana" name="Paczka wydaniowa przekazana do testów QA / Design QA">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="SubProcess_PodpisywanieDystrybucja" name="5. Cyfrowe podpisywanie i dystrybucja wydania (Release &#38; Sign)">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Sub5" name="Niepodpisane paczki binarne wygenerowane pomyślnie">
+        <bpmn:outgoing>Flow_Sub5_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="ServiceTask_PobranieCertyfikatow" name="Pobranie kluczy i certyfikatów produkcyjnych / stagingowych">
+        <bpmn:incoming>Flow_Sub5_01</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub5_02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="ServiceTask_PodpisywaniePaczek" name="Cyfrowe podpisywanie paczek (Keystore / Provisioning Profile)">
+        <bpmn:incoming>Flow_Sub5_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub5_03</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:dataObjectReference id="DataObjectRef_PodpisanePaczki" name="Podpisane paczki instalacyjne (.apk / .ipa)" dataObjectRef="DataObject_1tmg053" />
+      <bpmn:dataObject id="DataObject_1tmg053" />
+      <bpmn:serviceTask id="ServiceTask_Dystrybucja" name="Wgranie paczek do platformy dystrybucji (Firebase / TestFlight)">
+        <bpmn:incoming>Flow_Sub5_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub5_04</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_PodpisanePaczki">
+          <bpmn:targetRef>DataObjectRef_PodpisanePaczki</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndEvent_Sub5" name="Paczka wydaniowa przekazana do testów QA / Design QA">
+        <bpmn:incoming>Flow_Sub5_04</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub5_01" sourceRef="StartEvent_Sub5" targetRef="ServiceTask_PobranieCertyfikatow" />
+      <bpmn:sequenceFlow id="Flow_Sub5_02" sourceRef="ServiceTask_PobranieCertyfikatow" targetRef="ServiceTask_PodpisywaniePaczek" />
+      <bpmn:sequenceFlow id="Flow_Sub5_03" sourceRef="ServiceTask_PodpisywaniePaczek" targetRef="ServiceTask_Dystrybucja" />
+      <bpmn:sequenceFlow id="Flow_Sub5_04" sourceRef="ServiceTask_Dystrybucja" targetRef="EndEvent_Sub5" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_WydanieProdukcyjne" name="5. Wydanie produkcyjne aplikacji i monitoring stabilności (Crashlytics)">
+      <bpmn:incoming>Flow_L1_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_L1_06</bpmn:outgoing>
+      <bpmn:dataObjectReference id="DataObjectReference_0nd8h50" name="Potwierdzenie zatwierdzenia kompilacji przez sklepy" dataObjectRef="DataObject_0d2wi1o" />
+      <bpmn:dataObject id="DataObject_0d2wi1o" />
+      <bpmn:dataObjectReference id="DataObjectRef_RaportProdukcyjny" name="Raport wdrożenia produkcyjnego i telemetrii" dataObjectRef="DataObject_0lctyws" />
+      <bpmn:dataObject id="DataObject_0lctyws" />
+      <bpmn:startEvent id="StartEvent_CertyfikacjaDone" name="Certyfikacja sklepów zakończona sukcesem">
+        <bpmn:outgoing>Flow_1k684xc</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="Task_UruchomienieRolloutu" name="Uruchomienie publikacji produkcyjnej w konsolach sklepów (Phased Release / Staged Rollout)">
+        <bpmn:incoming>Flow_1k684xc</bpmn:incoming>
+        <bpmn:outgoing>Flow_1smv0xs</bpmn:outgoing>
+        <bpmn:property id="Property_0r09kvx" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssoc_StoreApproval">
+          <bpmn:sourceRef>DataObjectReference_0nd8h50</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0r09kvx</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_MonitoringCrashlytics" name="Aktywne monitorowanie wskaźników stabilności oraz awarii (Crashlytics &#38; Anrlytics)">
+        <bpmn:incoming>Flow_1smv0xs</bpmn:incoming>
+        <bpmn:outgoing>Flow_1jakf1k</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="Gateway_CzyStabilnoscAkceptowalna" name="Czy wskaźnik Crash-Free Users utrzymuje się powyżej wymaganego progu (np. &#62;99%)?" default="Flow_1scx8m0">
+        <bpmn:incoming>Flow_1jakf1k</bpmn:incoming>
+        <bpmn:outgoing>Flow_1scx8m0</bpmn:outgoing>
+        <bpmn:outgoing>Flow_00xtnpa</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Task_WstrzymanieRolloutu" name="Wstrzymanie wdrażania (Halt Rollout) i zgłoszenie awarii krytycznej">
+        <bpmn:incoming>Flow_00xtnpa</bpmn:incoming>
+        <bpmn:outgoing>Flow_1lgfw2z</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_WydanieWstrzymane" name="Wdrażanie produkcyjne wstrzymane - krytyczne spadek stabilności">
+        <bpmn:incoming>Flow_1lgfw2z</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDef_RolloutHalted" errorRef="Error_RolloutHalted" />
+      </bpmn:endEvent>
+      <bpmn:userTask id="Task_PelneWdrozenie" name="Zakończenie pełnego wdrożenia (100% Rollout) i archiwizacja raportu stabilności">
+        <bpmn:incoming>Flow_1scx8m0</bpmn:incoming>
+        <bpmn:outgoing>Flow_0k913mj</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_RaportProdukcyjny">
+          <bpmn:targetRef>DataObjectRef_RaportProdukcyjny</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_AplikacjaWydanaProdukcyjnie" name="Aplikacja opublikowana i dostępna dla użytkowników końcowych">
+        <bpmn:incoming>Flow_0k913mj</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1k684xc" sourceRef="StartEvent_CertyfikacjaDone" targetRef="Task_UruchomienieRolloutu" />
+      <bpmn:sequenceFlow id="Flow_1smv0xs" sourceRef="Task_UruchomienieRolloutu" targetRef="Task_MonitoringCrashlytics" />
+      <bpmn:sequenceFlow id="Flow_1jakf1k" sourceRef="Task_MonitoringCrashlytics" targetRef="Gateway_CzyStabilnoscAkceptowalna" />
+      <bpmn:sequenceFlow id="Flow_1scx8m0" name="Tak" sourceRef="Gateway_CzyStabilnoscAkceptowalna" targetRef="Task_PelneWdrozenie" />
+      <bpmn:sequenceFlow id="Flow_00xtnpa" name="Nie (powód odrzucenia/korekty)" sourceRef="Gateway_CzyStabilnoscAkceptowalna" targetRef="Task_WstrzymanieRolloutu">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= stabilnoscAkceptowalna = false</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_1lgfw2z" sourceRef="Task_WstrzymanieRolloutu" targetRef="EndEvent_WydanieWstrzymane" />
+      <bpmn:sequenceFlow id="Flow_0k913mj" sourceRef="Task_PelneWdrozenie" targetRef="EndEvent_AplikacjaWydanaProdukcyjnie" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="EndEvent_AplikacjaWydana" name="Aplikacja opublikowana i dostępna dla użytkowników końcowych">
+      <bpmn:incoming>Flow_L1_06</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="SubProcess_WeryfikacjaCI" name="3. Automatyczna weryfikacja i integracja kodu (CI Pipeline)">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_Sub3" name="Kod aplikacji scalony i gotowy do weryfikacji w CI">
+        <bpmn:outgoing>Flow_Sub3_01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:exclusiveGateway id="Gateway_0imkr6d">
+        <bpmn:incoming>Flow_Sub3_01</bpmn:incoming>
+        <bpmn:incoming>Flow_0ykissc</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub3_02</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="ServiceTask_Linter" name="Automatyczna statyczna analiza kodu i linter">
+        <bpmn:incoming>Flow_Sub3_02</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub3_03</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="ServiceTask_TestyJednostkowe" name="Automatyczne uruchomienie testów jednostkowych i integracyjnych">
+        <bpmn:incoming>Flow_Sub3_03</bpmn:incoming>
+        <bpmn:outgoing>Flow_Sub3_04</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="Gateway_0pn5lfp" name="Czy linter i testy automatyczne przeszły pomyślnie?">
+        <bpmn:incoming>Flow_Sub3_04</bpmn:incoming>
+        <bpmn:outgoing>Flow_1ffha8n</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0z5iwlo</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="Activity_045y0ya" name="Analiza logów błędów CI i poprawa kodu przez dewelopera">
+        <bpmn:incoming>Flow_0z5iwlo</bpmn:incoming>
+        <bpmn:outgoing>Flow_0ykissc</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:dataObjectReference id="DataObjectRef_LogiCI" name="Logi pipeline CI / Raport pokrycia kodu" dataObjectRef="DataObject_1o40bqi" />
+      <bpmn:dataObject id="DataObject_1o40bqi" />
+      <bpmn:serviceTask id="ServiceTask_GenerowanieRaportu" name="Generowanie raportu pokrycia kodu i weryfikacja statystyk">
+        <bpmn:incoming>Flow_1ffha8n</bpmn:incoming>
+        <bpmn:outgoing>Flow_0qjzbqp</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DataOutputAssoc_LogiCI">
+          <bpmn:targetRef>DataObjectRef_LogiCI</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="EndEvent_Sub3" name="Kod aplikacji pomyślnie zebrany i przetestowany w CI">
+        <bpmn:incoming>Flow_0qjzbqp</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_Sub3_01" sourceRef="StartEvent_Sub3" targetRef="Gateway_0imkr6d" />
+      <bpmn:sequenceFlow id="Flow_0ykissc" sourceRef="Activity_045y0ya" targetRef="Gateway_0imkr6d" />
+      <bpmn:sequenceFlow id="Flow_Sub3_02" sourceRef="Gateway_0imkr6d" targetRef="ServiceTask_Linter" />
+      <bpmn:sequenceFlow id="Flow_Sub3_03" sourceRef="ServiceTask_Linter" targetRef="ServiceTask_TestyJednostkowe" />
+      <bpmn:sequenceFlow id="Flow_Sub3_04" sourceRef="ServiceTask_TestyJednostkowe" targetRef="Gateway_0pn5lfp" />
+      <bpmn:sequenceFlow id="Flow_1ffha8n" name="Tak" sourceRef="Gateway_0pn5lfp" targetRef="ServiceTask_GenerowanieRaportu" />
+      <bpmn:sequenceFlow id="Flow_0z5iwlo" name="Nie (błędy)" sourceRef="Gateway_0pn5lfp" targetRef="Activity_045y0ya" />
+      <bpmn:sequenceFlow id="Flow_0qjzbqp" sourceRef="ServiceTask_GenerowanieRaportu" targetRef="EndEvent_Sub3" />
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="HF1" sourceRef="H_Start" targetRef="H_Sub1" />
+    <bpmn:sequenceFlow id="HF2" sourceRef="H_Sub1" targetRef="H_Sub2" />
+    <bpmn:sequenceFlow id="HF3" sourceRef="H_Sub2" targetRef="H_Sub3" />
+    <bpmn:sequenceFlow id="HF4" sourceRef="H_Sub3" targetRef="H_Sub4" />
+    <bpmn:sequenceFlow id="HF5" sourceRef="H_Sub4" targetRef="H_Sub5" />
+    <bpmn:sequenceFlow id="HF6" sourceRef="H_Sub5" targetRef="H_CatchMsg" />
+    <bpmn:sequenceFlow id="HF7" sourceRef="H_CatchMsg" targetRef="H_Sub6" />
+    <bpmn:sequenceFlow id="HF8" sourceRef="H_Sub6" targetRef="H_End" />
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="StartEvent_SpecyfikacjaOdebrana" targetRef="SubProcess_PobranieZadan" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="SubProcess_PobranieZadan" targetRef="SubProcess_Implementacja" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="SubProcess_Implementacja" targetRef="SubProcess_WeryfikacjaCI" />
+    <bpmn:sequenceFlow id="Flow_L1_01" sourceRef="StartEvent_PaczkaWdrozona" targetRef="SubProcess_TestySmoke" />
+    <bpmn:sequenceFlow id="Flow_L1_02" sourceRef="SubProcess_TestySmoke" targetRef="SubProcess_WeryfikacjaDesignu" />
+    <bpmn:sequenceFlow id="Flow_L1_03" sourceRef="SubProcess_WeryfikacjaDesignu" targetRef="SubProcess_PrzygotowanieMetadanych" />
+    <bpmn:sequenceFlow id="Flow_L1_04" sourceRef="SubProcess_PrzygotowanieMetadanych" targetRef="SubProcess_WyslanieDoSklepow" />
+    <bpmn:sequenceFlow id="Flow_L1_05" sourceRef="SubProcess_WyslanieDoSklepow" targetRef="SubProcess_WydanieProdukcyjne" />
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="SubProcess_WeryfikacjaCI" targetRef="SubProcess_KompilacjaBuild" />
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="SubProcess_KompilacjaBuild" targetRef="SubProcess_PodpisywanieDystrybucja" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="SubProcess_PodpisywanieDystrybucja" targetRef="EndEvent_PaczkaPrzekazana" />
+    <bpmn:sequenceFlow id="Flow_L1_06" sourceRef="SubProcess_WydanieProdukcyjne" targetRef="EndEvent_AplikacjaWydana" />
+  </bpmn:process>
+  <bpmn:message id="Message_3ckoo57" name="Message_3ckoo57">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=true" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:error id="Error_CriticalBug" name="Critical Bug Found" errorCode="ERR_CRITICAL_BUG" />
+  <bpmn:error id="Error_DesignRejected" name="Design QA Rejected" errorCode="ERR_DESIGN_REJECTED" />
+  <bpmn:error id="Error_MetadataInvalid" name="Invalid Metadata Format" errorCode="ERR_METADATA_INVALID" />
+  <bpmn:error id="Error_StoreRejected" name="Store Review Rejected" errorCode="ERR_STORE_REJECTED" />
+  <bpmn:error id="Error_RolloutHalted" name="Production Rollout Halted" errorCode="ERR_ROLLOUT_HALTED" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Sub1_L2">
+    <bpmndi:BPMNPlane id="BPMNPlane_Sub1_L2" bpmnElement="Collaboration_13raef4">
+      <bpmndi:BPMNShape id="Participant_1pyt5ab_di" bpmnElement="Participant_1pyt5ab" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1330" height="570" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_10by03f_di" bpmnElement="Lane_10by03f" isHorizontal="true">
+        <dc:Bounds x="190" y="280" width="1300" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_18pfytz_di" bpmnElement="Lane_18pfytz" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1300" height="200" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0fy5qtt_di" bpmnElement="Lane_0fy5qtt" isHorizontal="true">
+        <dc:Bounds x="190" y="460" width="1300" height="190" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Start_di" bpmnElement="H_Start">
+        <dc:Bounds x="238" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="227" y="191" width="59" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1dhnt1e_di" bpmnElement="H_CatchMsg">
+        <dc:Bounds x="1158" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1132" y="178" width="89" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_12hw7r0" bpmnElement="StartEvent_PaczkaWdrozona">
+        <dc:Bounds x="262" y="502" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="237" y="545" width="86" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_SpecyfikacjaOdebrana_di" bpmnElement="StartEvent_SpecyfikacjaOdebrana">
+        <dc:Bounds x="262" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="238" y="375" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_End_di" bpmnElement="H_End">
+        <dc:Bounds x="1412" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1379" y="184" width="101" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_PaczkaPrzekazana_di" bpmnElement="EndEvent_PaczkaPrzekazana">
+        <dc:Bounds x="1362" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1336" y="375" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1f2xmot" bpmnElement="EndEvent_AplikacjaWydana">
+        <dc:Bounds x="1362" y="502" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="545" width="81" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub1_di" bpmnElement="H_Sub1">
+        <dc:Bounds x="308" y="120" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub2_di" bpmnElement="H_Sub2">
+        <dc:Bounds x="478" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub3_di" bpmnElement="H_Sub3">
+        <dc:Bounds x="648" y="120" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub4_di" bpmnElement="H_Sub4">
+        <dc:Bounds x="818" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub5_di" bpmnElement="H_Sub5">
+        <dc:Bounds x="988" y="120" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="H_Sub6_di" bpmnElement="H_Sub6">
+        <dc:Bounds x="1228" y="120" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_PobranieZadan_di" bpmnElement="SubProcess_PobranieZadan" isExpanded="false">
+        <dc:Bounds x="390" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_Implementacja_di" bpmnElement="SubProcess_Implementacja" isExpanded="false">
+        <dc:Bounds x="560" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0ho2p98" bpmnElement="SubProcess_TestySmoke" isExpanded="false">
+        <dc:Bounds x="360" y="480" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0pbnjvx" bpmnElement="SubProcess_WeryfikacjaDesignu" isExpanded="false">
+        <dc:Bounds x="540" y="480" width="140" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1kksnef" bpmnElement="SubProcess_PrzygotowanieMetadanych" isExpanded="false">
+        <dc:Bounds x="720" y="480" width="150" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1jdfaeh" bpmnElement="SubProcess_WyslanieDoSklepow" isExpanded="false">
+        <dc:Bounds x="910" y="480" width="150" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_KompilacjaBuild_di" bpmnElement="SubProcess_KompilacjaBuild" isExpanded="false">
+        <dc:Bounds x="920" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_PodpisywanieDystrybucja_di" bpmnElement="SubProcess_PodpisywanieDystrybucja" isExpanded="false">
+        <dc:Bounds x="1140" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_14rewmz" bpmnElement="SubProcess_WydanieProdukcyjne" isExpanded="false">
+        <dc:Bounds x="1130" y="480" width="150" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_WeryfikacjaCI_di" bpmnElement="SubProcess_WeryfikacjaCI" isExpanded="false">
+        <dc:Bounds x="720" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="HF1_di" bpmnElement="HF1">
+        <di:waypoint x="274" y="160" />
+        <di:waypoint x="308" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF2_di" bpmnElement="HF2">
+        <di:waypoint x="448" y="160" />
+        <di:waypoint x="478" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF3_di" bpmnElement="HF3">
+        <di:waypoint x="618" y="160" />
+        <di:waypoint x="648" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF4_di" bpmnElement="HF4">
+        <di:waypoint x="788" y="160" />
+        <di:waypoint x="818" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF5_di" bpmnElement="HF5">
+        <di:waypoint x="958" y="160" />
+        <di:waypoint x="988" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF6_di" bpmnElement="HF6">
+        <di:waypoint x="1128" y="160" />
+        <di:waypoint x="1158" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF7_di" bpmnElement="HF7">
+        <di:waypoint x="1194" y="160" />
+        <di:waypoint x="1228" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="HF8_di" bpmnElement="HF8">
+        <di:waypoint x="1368" y="160" />
+        <di:waypoint x="1412" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="298" y="350" />
+        <di:waypoint x="390" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="520" y="350" />
+        <di:waypoint x="560" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="690" y="350" />
+        <di:waypoint x="705" y="350" />
+        <di:waypoint x="705" y="370" />
+        <di:waypoint x="720" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1lc4cyb" bpmnElement="Flow_L1_01">
+        <di:waypoint x="298" y="520" />
+        <di:waypoint x="360" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0bxx63i" bpmnElement="Flow_L1_02">
+        <di:waypoint x="500" y="520" />
+        <di:waypoint x="540" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0iptb4r" bpmnElement="Flow_L1_03">
+        <di:waypoint x="680" y="520" />
+        <di:waypoint x="720" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0qsazbs" bpmnElement="Flow_L1_04">
+        <di:waypoint x="870" y="520" />
+        <di:waypoint x="910" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_17bfqhl" bpmnElement="Flow_L1_05">
+        <di:waypoint x="1060" y="520" />
+        <di:waypoint x="1130" y="520" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="850" y="370" />
+        <di:waypoint x="885" y="370" />
+        <di:waypoint x="885" y="350" />
+        <di:waypoint x="920" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="1050" y="350" />
+        <di:waypoint x="1140" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="1270" y="350" />
+        <di:waypoint x="1362" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_074wkgl" bpmnElement="Flow_L1_06">
+        <di:waypoint x="1280" y="520" />
+        <di:waypoint x="1362" y="520" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1u7zapm">
+    <bpmndi:BPMNPlane id="BPMNPlane_02i7u3n" bpmnElement="H_Sub1">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="282" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="375" width="67" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DeskResearch_di" bpmnElement="Task_DeskResearch">
+        <dc:Bounds x="372" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PlanResearch_di" bpmnElement="Task_PlanResearch">
+        <dc:Bounds x="552" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConductResearch_di" bpmnElement="Task_ConductResearch">
+        <dc:Bounds x="732" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SynthesizeData_di" bpmnElement="Task_SynthesizeData">
+        <dc:Bounds x="912" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Hypotheses_di" bpmnElement="Gateway_Hypotheses" isMarkerVisible="true">
+        <dc:Bounds x="1097" y="325" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1086" y="249" width="71" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DefineUserFlows_di" bpmnElement="Task_DefineUserFlows">
+        <dc:Bounds x="1202" y="310" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="1394" y="332" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1373" y="375" width="79" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Brief_di" bpmnElement="DataObjectRef_Brief">
+        <dc:Bounds x="419" y="195" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="398" y="150" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Personas_di" bpmnElement="DataObjectRef_Personas">
+        <dc:Bounds x="959" y="195" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="936" y="150" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Flows_di" bpmnElement="DataObjectRef_Flows">
+        <dc:Bounds x="1249" y="195" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1229" y="140" width="75" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_1_di" bpmnElement="DataInputAssoc_1">
+        <di:waypoint x="437" y="245" />
+        <di:waypoint x="437" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_1_di" bpmnElement="DataOutputAssoc_1">
+        <di:waypoint x="977" y="310" />
+        <di:waypoint x="977" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_2_di" bpmnElement="DataOutputAssoc_2">
+        <di:waypoint x="1267" y="310" />
+        <di:waypoint x="1267" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="318" y="350" />
+        <di:waypoint x="372" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="502" y="350" />
+        <di:waypoint x="552" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Loop_No_di" bpmnElement="Flow_Loop_No">
+        <di:waypoint x="1122" y="375" />
+        <di:waypoint x="1122" y="480" />
+        <di:waypoint x="617" y="480" />
+        <di:waypoint x="617" y="390" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="840" y="486" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="682" y="350" />
+        <di:waypoint x="732" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="862" y="350" />
+        <di:waypoint x="912" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="1042" y="350" />
+        <di:waypoint x="1097" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="1147" y="350" />
+        <di:waypoint x="1202" y="350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1166" y="332" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1332" y="350" />
+        <di:waypoint x="1394" y="350" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0c34edl">
+    <bpmndi:BPMNPlane id="BPMNPlane_1yngs3o" bpmnElement="H_Sub2">
+      <bpmndi:BPMNShape id="StartEvent_IA_di" bpmnElement="StartEvent_IA">
+        <dc:Bounds x="462" y="352" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="441" y="395" width="79" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sitemap_di" bpmnElement="Task_Sitemap">
+        <dc:Bounds x="552" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sketches_di" bpmnElement="Task_Sketches">
+        <dc:Bounds x="732" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LowFi_di" bpmnElement="Task_LowFi">
+        <dc:Bounds x="912" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Review_di" bpmnElement="Task_Review">
+        <dc:Bounds x="1092" y="330" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LowFi_Approval_di" bpmnElement="Gateway_LowFi_Approval" isMarkerVisible="true">
+        <dc:Bounds x="1277" y="345" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1261" y="269" width="81" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_IA_di" bpmnElement="EndEvent_IA">
+        <dc:Bounds x="1404" y="352" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1382" y="395" width="82" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Sitemap_di" bpmnElement="DataObjectRef_Sitemap">
+        <dc:Bounds x="599" y="215" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="559" y="171" width="116" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_UserFlowsIn_di" bpmnElement="DataObjectRef_UserFlowsIn">
+        <dc:Bounds x="884" y="215" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="185" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Wireframes_di" bpmnElement="DataObjectRef_Wireframes">
+        <dc:Bounds x="1034" y="215" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1015" y="165" width="73" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Sitemap_di" bpmnElement="DataOutputAssoc_Sitemap">
+        <di:waypoint x="617" y="330" />
+        <di:waypoint x="617" y="265" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssoc_FlowsIn_di" bpmnElement="DataInputAssoc_FlowsIn">
+        <di:waypoint x="912" y="265" />
+        <di:waypoint x="937" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Wireframes_di" bpmnElement="DataOutputAssoc_Wireframes">
+        <di:waypoint x="1017" y="330" />
+        <di:waypoint x="1042" y="265" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_1_di" bpmnElement="Flow_IA_1">
+        <di:waypoint x="498" y="370" />
+        <di:waypoint x="552" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_2_di" bpmnElement="Flow_IA_2">
+        <di:waypoint x="682" y="370" />
+        <di:waypoint x="732" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_3_di" bpmnElement="Flow_IA_3">
+        <di:waypoint x="862" y="370" />
+        <di:waypoint x="912" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_Loop_No_di" bpmnElement="Flow_IA_Loop_No">
+        <di:waypoint x="1302" y="395" />
+        <di:waypoint x="1302" y="510" />
+        <di:waypoint x="977" y="510" />
+        <di:waypoint x="977" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1100" y="516" width="61" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_4_di" bpmnElement="Flow_IA_4">
+        <di:waypoint x="1042" y="370" />
+        <di:waypoint x="1092" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_5_di" bpmnElement="Flow_IA_5">
+        <di:waypoint x="1222" y="370" />
+        <di:waypoint x="1277" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IA_Yes_di" bpmnElement="Flow_IA_Yes">
+        <di:waypoint x="1327" y="370" />
+        <di:waypoint x="1404" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1357" y="352" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1u23wru">
+    <bpmndi:BPMNPlane id="BPMNPlane_0rn1yg5" bpmnElement="H_Sub3">
+      <bpmndi:BPMNShape id="StartEvent_UT_di" bpmnElement="StartEvent_UT">
+        <dc:Bounds x="422" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="402" y="365" width="76" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuildPrototype_di" bpmnElement="Task_BuildPrototype">
+        <dc:Bounds x="512" y="300" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareScript_di" bpmnElement="Task_PrepareScript">
+        <dc:Bounds x="692" y="300" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExecuteSessions_di" bpmnElement="Task_ExecuteSessions">
+        <dc:Bounds x="872" y="300" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnalyzeResults_di" bpmnElement="Task_AnalyzeResults">
+        <dc:Bounds x="1052" y="300" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_UT_Validation_di" bpmnElement="Gateway_UT_Validation" isMarkerVisible="true">
+        <dc:Bounds x="1237" y="315" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1221" y="251.5" width="81" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_UT_di" bpmnElement="EndEvent_UT">
+        <dc:Bounds x="1364" y="322" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1342" y="365" width="81" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Prototype_di" bpmnElement="DataObjectRef_Prototype">
+        <dc:Bounds x="559" y="185" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="155" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Script_di" bpmnElement="DataObjectRef_Script">
+        <dc:Bounds x="739" y="185" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="718" y="155" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Report_di" bpmnElement="DataObjectRef_Report">
+        <dc:Bounds x="1099" y="185" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1075" y="140" width="83" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Prototype_di" bpmnElement="DataOutputAssoc_Prototype">
+        <di:waypoint x="577" y="300" />
+        <di:waypoint x="577" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Script_di" bpmnElement="DataOutputAssoc_Script">
+        <di:waypoint x="757" y="300" />
+        <di:waypoint x="757" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Report_di" bpmnElement="DataOutputAssoc_Report">
+        <di:waypoint x="1117" y="300" />
+        <di:waypoint x="1117" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_1_di" bpmnElement="Flow_UT_1">
+        <di:waypoint x="458" y="340" />
+        <di:waypoint x="512" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_Loop_No_di" bpmnElement="Flow_UT_Loop_No">
+        <di:waypoint x="1262" y="365" />
+        <di:waypoint x="1262" y="470" />
+        <di:waypoint x="577" y="470" />
+        <di:waypoint x="577" y="380" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="877" y="476" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_2_di" bpmnElement="Flow_UT_2">
+        <di:waypoint x="642" y="340" />
+        <di:waypoint x="692" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_3_di" bpmnElement="Flow_UT_3">
+        <di:waypoint x="822" y="340" />
+        <di:waypoint x="872" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_4_di" bpmnElement="Flow_UT_4">
+        <di:waypoint x="1002" y="340" />
+        <di:waypoint x="1052" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_5_di" bpmnElement="Flow_UT_5">
+        <di:waypoint x="1182" y="340" />
+        <di:waypoint x="1237" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UT_Yes_di" bpmnElement="Flow_UT_Yes">
+        <di:waypoint x="1287" y="340" />
+        <di:waypoint x="1364" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1317" y="322" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0flz3l2">
+    <bpmndi:BPMNPlane id="BPMNPlane_1d18985" bpmnElement="H_Sub4">
+      <bpmndi:BPMNShape id="StartEvent_UI_di" bpmnElement="StartEvent_UI">
+        <dc:Bounds x="492" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="471" y="335" width="79" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DefineTokens_di" bpmnElement="Task_DefineTokens">
+        <dc:Bounds x="582" y="270" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuildComponents_di" bpmnElement="Task_BuildComponents">
+        <dc:Bounds x="762" y="270" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DesignHiFi_di" bpmnElement="Task_DesignHiFi">
+        <dc:Bounds x="942" y="270" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AuditAccessibility_di" bpmnElement="Task_AuditAccessibility">
+        <dc:Bounds x="1122" y="270" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_UI_Validation_di" bpmnElement="Gateway_UI_Validation" isMarkerVisible="true">
+        <dc:Bounds x="1307" y="285" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1289" y="209" width="85" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_UI_di" bpmnElement="EndEvent_UI">
+        <dc:Bounds x="1434" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1410" y="335" width="85" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Tokens_di" bpmnElement="DataObjectRef_Tokens">
+        <dc:Bounds x="629" y="155" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="604" y="125" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Library_di" bpmnElement="DataObjectRef_Library">
+        <dc:Bounds x="809" y="155" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="787" y="125" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_ScreensHiFi_di" bpmnElement="DataObjectRef_ScreensHiFi">
+        <dc:Bounds x="989" y="155" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="967" y="125" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Tokens_di" bpmnElement="DataOutputAssoc_Tokens">
+        <di:waypoint x="647" y="270" />
+        <di:waypoint x="647" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Library_di" bpmnElement="DataOutputAssoc_Library">
+        <di:waypoint x="827" y="270" />
+        <di:waypoint x="827" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_ScreensHiFi_di" bpmnElement="DataOutputAssoc_ScreensHiFi">
+        <di:waypoint x="1007" y="270" />
+        <di:waypoint x="1007" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_1_di" bpmnElement="Flow_UI_1">
+        <di:waypoint x="528" y="310" />
+        <di:waypoint x="582" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_2_di" bpmnElement="Flow_UI_2">
+        <di:waypoint x="712" y="310" />
+        <di:waypoint x="762" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_Loop_No_di" bpmnElement="Flow_UI_Loop_No">
+        <di:waypoint x="1332" y="335" />
+        <di:waypoint x="1332" y="410" />
+        <di:waypoint x="827" y="410" />
+        <di:waypoint x="827" y="350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1047" y="416" width="70" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_3_di" bpmnElement="Flow_UI_3">
+        <di:waypoint x="892" y="310" />
+        <di:waypoint x="942" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_4_di" bpmnElement="Flow_UI_4">
+        <di:waypoint x="1072" y="310" />
+        <di:waypoint x="1122" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_5_di" bpmnElement="Flow_UI_5">
+        <di:waypoint x="1252" y="310" />
+        <di:waypoint x="1307" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UI_Yes_di" bpmnElement="Flow_UI_Yes">
+        <di:waypoint x="1357" y="310" />
+        <di:waypoint x="1434" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1387" y="292" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1s370ff">
+    <bpmndi:BPMNPlane id="BPMNPlane_1dmbxbw" bpmnElement="H_Sub5">
+      <bpmndi:BPMNShape id="StartEvent_Handoff_di" bpmnElement="StartEvent_Handoff">
+        <dc:Bounds x="552" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="530" y="435" width="81" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnnotateSpecs_di" bpmnElement="Task_AnnotateSpecs">
+        <dc:Bounds x="642" y="370" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExportAssets_di" bpmnElement="Task_ExportAssets">
+        <dc:Bounds x="822" y="370" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FeasibilityReview_di" bpmnElement="Task_FeasibilityReview">
+        <dc:Bounds x="1002" y="370" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Handoff_Approved_di" bpmnElement="Gateway_Handoff_Approved" isMarkerVisible="true">
+        <dc:Bounds x="1187" y="385" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1170" y="442" width="85" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateTasks_di" bpmnElement="Task_CreateTasks">
+        <dc:Bounds x="1292" y="370" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Handoff_di" bpmnElement="EndEvent_Handoff">
+        <dc:Bounds x="1474" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1452" y="435" width="81" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_DevSpecs_di" bpmnElement="DataObjectRef_DevSpecs">
+        <dc:Bounds x="689" y="255" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="666" y="190" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_AssetsTokens_di" bpmnElement="DataObjectRef_AssetsTokens">
+        <dc:Bounds x="869" y="255" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="845" y="200" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_JiraIssues_di" bpmnElement="DataObjectRef_JiraIssues">
+        <dc:Bounds x="1339" y="255" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1317" y="190" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_DevSpecs_di" bpmnElement="DataOutputAssoc_DevSpecs">
+        <di:waypoint x="707" y="370" />
+        <di:waypoint x="707" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_AssetsTokens_di" bpmnElement="DataOutputAssoc_AssetsTokens">
+        <di:waypoint x="887" y="370" />
+        <di:waypoint x="887" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_JiraIssues_di" bpmnElement="DataOutputAssoc_JiraIssues">
+        <di:waypoint x="1357" y="370" />
+        <di:waypoint x="1357" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_1_di" bpmnElement="Flow_Handoff_1">
+        <di:waypoint x="588" y="410" />
+        <di:waypoint x="642" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_2_di" bpmnElement="Flow_Handoff_2">
+        <di:waypoint x="772" y="410" />
+        <di:waypoint x="822" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_3_di" bpmnElement="Flow_Handoff_3">
+        <di:waypoint x="952" y="410" />
+        <di:waypoint x="1002" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_Loop_No_di" bpmnElement="Flow_Handoff_Loop_No">
+        <di:waypoint x="1212" y="385" />
+        <di:waypoint x="1212" y="330" />
+        <di:waypoint x="1067" y="330" />
+        <di:waypoint x="1067" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1090" y="276" width="99" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_4_di" bpmnElement="Flow_Handoff_4">
+        <di:waypoint x="1132" y="410" />
+        <di:waypoint x="1187" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_Yes_di" bpmnElement="Flow_Handoff_Yes">
+        <di:waypoint x="1237" y="410" />
+        <di:waypoint x="1292" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1256" y="392" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Handoff_5_di" bpmnElement="Flow_Handoff_5">
+        <di:waypoint x="1422" y="410" />
+        <di:waypoint x="1474" y="410" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_13xizji">
+    <bpmndi:BPMNPlane id="BPMNPlane_1xokdlo" bpmnElement="H_Sub6">
+      <bpmndi:BPMNShape id="StartEvent_DQA_di" bpmnElement="StartEvent_DQA">
+        <dc:Bounds x="672" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640" y="455" width="99" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrepareChecklist_di" bpmnElement="Task_PrepareChecklist">
+        <dc:Bounds x="762" y="390" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InspectApp_di" bpmnElement="Task_InspectApp">
+        <dc:Bounds x="942" y="390" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DQA_Match_di" bpmnElement="Gateway_DQA_Match" isMarkerVisible="true">
+        <dc:Bounds x="1127" y="405" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1090" y="468" width="124" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LogDiscrepancies_di" bpmnElement="Task_LogDiscrepancies">
+        <dc:Bounds x="1087" y="250" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SignOff_di" bpmnElement="Task_SignOff">
+        <dc:Bounds x="1345" y="390" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_DQA_di" bpmnElement="EndEvent_DQA">
+        <dc:Bounds x="1527" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1466" y="468" width="158" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Checklist_di" bpmnElement="DataObjectRef_Checklist">
+        <dc:Bounds x="809" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="733" y="243" width="174" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_BugReport_di" bpmnElement="DataObjectRef_BugReport">
+        <dc:Bounds x="1254" y="235" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1233" y="180" width="77" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_SignOffDoc_di" bpmnElement="DataObjectRef_SignOffDoc">
+        <dc:Bounds x="1392" y="515" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1332" y="572" width="156" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Checklist_di" bpmnElement="DataOutputAssoc_Checklist">
+        <di:waypoint x="827" y="390" />
+        <di:waypoint x="827" y="325" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_BugReport_di" bpmnElement="DataOutputAssoc_BugReport">
+        <di:waypoint x="1217" y="290" />
+        <di:waypoint x="1254" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_SignOffDoc_di" bpmnElement="DataOutputAssoc_SignOffDoc">
+        <di:waypoint x="1410" y="470" />
+        <di:waypoint x="1410" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_1_di" bpmnElement="Flow_DQA_1">
+        <di:waypoint x="708" y="430" />
+        <di:waypoint x="762" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_2_di" bpmnElement="Flow_DQA_2">
+        <di:waypoint x="892" y="430" />
+        <di:waypoint x="942" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_Loop_Recheck_di" bpmnElement="Flow_DQA_Loop_Recheck">
+        <di:waypoint x="1087" y="290" />
+        <di:waypoint x="1007" y="290" />
+        <di:waypoint x="1007" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_3_di" bpmnElement="Flow_DQA_3">
+        <di:waypoint x="1072" y="430" />
+        <di:waypoint x="1127" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_Yes_di" bpmnElement="Flow_DQA_Yes">
+        <di:waypoint x="1177" y="430" />
+        <di:waypoint x="1345" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1225" y="386" width="93" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_No_di" bpmnElement="Flow_DQA_No">
+        <di:waypoint x="1152" y="405" />
+        <di:waypoint x="1152" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1158" y="362" width="132" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DQA_End_di" bpmnElement="Flow_DQA_End">
+        <di:waypoint x="1475" y="430" />
+        <di:waypoint x="1527" y="430" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1civuz8">
+    <bpmndi:BPMNPlane id="BPMNPlane_0pijx9r" bpmnElement="SubProcess_PobranieZadan">
+      <bpmndi:BPMNShape id="BPMNShape_1iiqafq" bpmnElement="StartEvent_Sub1">
+        <dc:Bounds x="92" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="68" y="305" width="85" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_15z8uku" bpmnElement="DataObjectRef_DesignTokens">
+        <dc:Bounds x="222" y="135" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="190" y="85" width="100" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_12wc2ww" bpmnElement="UserTask_PobranieZgloszenia">
+        <dc:Bounds x="180" y="235" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_Sub1_di" bpmnElement="Gateway_Merge_Sub1" isMarkerVisible="true">
+        <dc:Bounds x="345" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1vac56z" bpmnElement="UserTask_WeryfikacjaMakiet">
+        <dc:Bounds x="440" y="235" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Decision_Sub1_di" bpmnElement="Gateway_Decision_Sub1" isMarkerVisible="true">
+        <dc:Bounds x="605" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="586" y="205" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_Doprecyzowanie_di" bpmnElement="UserTask_Doprecyzowanie">
+        <dc:Bounds x="440" y="380" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1ch1tx9" bpmnElement="UserTask_UtworzenieGalezi">
+        <dc:Bounds x="720" y="235" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0wle4hr" bpmnElement="EndEvent_Sub1">
+        <dc:Bounds x="892" y="262" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="866" y="305" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_1xfibqs" bpmnElement="DataInputAssoc_01">
+        <di:waypoint x="240" y="185" />
+        <di:waypoint x="240" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1ja87dg" bpmnElement="Flow_Sub1_01">
+        <di:waypoint x="128" y="280" />
+        <di:waypoint x="180" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1tbrepd" bpmnElement="Flow_Sub1_02">
+        <di:waypoint x="300" y="280" />
+        <di:waypoint x="345" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub1_LoopBack_di" bpmnElement="Flow_Sub1_LoopBack">
+        <di:waypoint x="440" y="425" />
+        <di:waypoint x="370" y="425" />
+        <di:waypoint x="370" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_01zqaqu" bpmnElement="Flow_Sub1_03">
+        <di:waypoint x="395" y="280" />
+        <di:waypoint x="440" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_10xcave" bpmnElement="Flow_Sub1_04">
+        <di:waypoint x="560" y="280" />
+        <di:waypoint x="605" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub1_Yes_di" bpmnElement="Flow_Sub1_Yes">
+        <di:waypoint x="655" y="280" />
+        <di:waypoint x="720" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="678" y="262" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub1_No_di" bpmnElement="Flow_Sub1_No">
+        <di:waypoint x="630" y="305" />
+        <di:waypoint x="630" y="425" />
+        <di:waypoint x="560" y="425" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="638" y="355" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub1_05_di" bpmnElement="Flow_Sub1_05">
+        <di:waypoint x="840" y="280" />
+        <di:waypoint x="892" y="280" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1hrfvac">
+    <bpmndi:BPMNPlane id="BPMNPlane_1ls20v3" bpmnElement="SubProcess_Implementacja">
+      <bpmndi:BPMNShape id="BPMNShape_1dzax2u" bpmnElement="StartEvent_Sub2">
+        <dc:Bounds x="242" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="216" y="235" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0k3onuy" bpmnElement="UserTask_TworzenieUI">
+        <dc:Bounds x="320" y="165" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0b0327d" bpmnElement="UserTask_ImplementacjaLogiki">
+        <dc:Bounds x="480" y="165" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_109ugj2" bpmnElement="UserTask_TestyLokalne">
+        <dc:Bounds x="640" y="165" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_Sub2_di" bpmnElement="Gateway_Merge_Sub2" isMarkerVisible="true">
+        <dc:Bounds x="805" y="185" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0no78ff" bpmnElement="UserTask_PullRequest">
+        <dc:Bounds x="900" y="165" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Decision_Sub2_di" bpmnElement="Gateway_Decision_Sub2" isMarkerVisible="true">
+        <dc:Bounds x="1065" y="185" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1045" y="135" width="90" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_PoprawkiCR_di" bpmnElement="UserTask_PoprawkiCR">
+        <dc:Bounds x="900" y="310" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0u8wqtm" bpmnElement="UserTask_ScalenieKodu">
+        <dc:Bounds x="1180" y="165" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0tw9r6n" bpmnElement="EndEvent_Sub2">
+        <dc:Bounds x="1352" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1326" y="235" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_0bmw1bp" bpmnElement="Flow_Sub2_01">
+        <di:waypoint x="278" y="210" />
+        <di:waypoint x="320" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_16huhq6" bpmnElement="Flow_Sub2_02">
+        <di:waypoint x="440" y="210" />
+        <di:waypoint x="480" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1awyxjf" bpmnElement="Flow_Sub2_03">
+        <di:waypoint x="600" y="210" />
+        <di:waypoint x="640" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0lgaguw" bpmnElement="Flow_Sub2_04">
+        <di:waypoint x="760" y="210" />
+        <di:waypoint x="805" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub2_LoopBack_di" bpmnElement="Flow_Sub2_LoopBack">
+        <di:waypoint x="900" y="355" />
+        <di:waypoint x="830" y="355" />
+        <di:waypoint x="830" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_15oylax" bpmnElement="Flow_Sub2_05">
+        <di:waypoint x="855" y="210" />
+        <di:waypoint x="900" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_135ply9" bpmnElement="Flow_Sub2_06">
+        <di:waypoint x="1020" y="210" />
+        <di:waypoint x="1065" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub2_Yes_di" bpmnElement="Flow_Sub2_Yes">
+        <di:waypoint x="1115" y="210" />
+        <di:waypoint x="1180" y="210" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1138" y="192" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub2_No_di" bpmnElement="Flow_Sub2_No">
+        <di:waypoint x="1090" y="235" />
+        <di:waypoint x="1090" y="355" />
+        <di:waypoint x="1020" y="355" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1098" y="285" width="56" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sub2_07_di" bpmnElement="Flow_Sub2_07">
+        <di:waypoint x="1300" y="210" />
+        <di:waypoint x="1352" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_18cwpwc">
+    <bpmndi:BPMNPlane id="BPMNPlane_0uscapr" bpmnElement="SubProcess_WeryfikacjaCI">
+      <bpmndi:BPMNShape id="BPMNShape_16pt5ow" bpmnElement="StartEvent_Sub3">
+        <dc:Bounds x="232" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="206" y="285" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0sob3zb" bpmnElement="Gateway_0imkr6d" isMarkerVisible="true">
+        <dc:Bounds x="315" y="235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0zz8qoh" bpmnElement="ServiceTask_Linter">
+        <dc:Bounds x="410" y="215" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0n4t9tv" bpmnElement="ServiceTask_TestyJednostkowe">
+        <dc:Bounds x="570" y="215" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1845p2h" bpmnElement="Gateway_0pn5lfp" isMarkerVisible="true">
+        <dc:Bounds x="735" y="235" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="715" y="180" width="90" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0futyop" bpmnElement="Activity_045y0ya">
+        <dc:Bounds x="490" y="360" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_14kd5vj" bpmnElement="DataObjectRef_LogiCI">
+        <dc:Bounds x="892" y="105" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="860" y="60" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1cagsvf" bpmnElement="ServiceTask_GenerowanieRaportu">
+        <dc:Bounds x="850" y="215" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0l3ve09" bpmnElement="EndEvent_Sub3">
+        <dc:Bounds x="1022" y="242" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="996" y="285" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_0cij2zp" bpmnElement="DataOutputAssoc_LogiCI">
+        <di:waypoint x="910" y="215" />
+        <di:waypoint x="910" y="155" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_02p79gf" bpmnElement="Flow_Sub3_01">
+        <di:waypoint x="268" y="260" />
+        <di:waypoint x="315" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0zoo1md" bpmnElement="Flow_0ykissc">
+        <di:waypoint x="490" y="405" />
+        <di:waypoint x="340" y="405" />
+        <di:waypoint x="340" y="285" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0697h08" bpmnElement="Flow_Sub3_02">
+        <di:waypoint x="365" y="260" />
+        <di:waypoint x="410" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_00yg17m" bpmnElement="Flow_Sub3_03">
+        <di:waypoint x="530" y="260" />
+        <di:waypoint x="570" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0xwahrz" bpmnElement="Flow_Sub3_04">
+        <di:waypoint x="690" y="260" />
+        <di:waypoint x="735" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0wtb0v1" bpmnElement="Flow_1ffha8n">
+        <di:waypoint x="785" y="260" />
+        <di:waypoint x="850" y="260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="808" y="242" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1eubkrb" bpmnElement="Flow_0z5iwlo">
+        <di:waypoint x="760" y="285" />
+        <di:waypoint x="760" y="405" />
+        <di:waypoint x="610" y="405" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="768" y="335" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0fkwxnl" bpmnElement="Flow_0qjzbqp">
+        <di:waypoint x="970" y="260" />
+        <di:waypoint x="1022" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0hhdsgi">
+    <bpmndi:BPMNPlane id="BPMNPlane_06lm26k" bpmnElement="SubProcess_KompilacjaBuild">
+      <bpmndi:BPMNShape id="BPMNShape_08u3fs1" bpmnElement="StartEvent_Sub4">
+        <dc:Bounds x="92" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="66" y="235" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0mxkqq6" bpmnElement="ServiceTask_PobranieZaleznosci">
+        <dc:Bounds x="180" y="158" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1pc6xp5" bpmnElement="ServiceTask_KompilacjaAndroid">
+        <dc:Bounds x="360" y="158" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0w4e6w3" bpmnElement="ServiceTask_KompilacjaIOS">
+        <dc:Bounds x="540" y="158" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_19n2chb" bpmnElement="EndEvent_Sub4">
+        <dc:Bounds x="722" y="192" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="696" y="235" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_1j4ox0b" bpmnElement="Flow_Sub4_01">
+        <di:waypoint x="128" y="210" />
+        <di:waypoint x="180" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0hh24yo" bpmnElement="Flow_Sub4_02">
+        <di:waypoint x="310" y="210" />
+        <di:waypoint x="360" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0ear38v" bpmnElement="Flow_Sub4_03">
+        <di:waypoint x="490" y="210" />
+        <di:waypoint x="540" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_13v1clm" bpmnElement="Flow_Sub4_04">
+        <di:waypoint x="670" y="210" />
+        <di:waypoint x="722" y="210" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0kf4acj">
+    <bpmndi:BPMNPlane id="BPMNPlane_1b5ztwg" bpmnElement="SubProcess_PodpisywanieDystrybucja">
+      <bpmndi:BPMNShape id="BPMNShape_0nae5qm" bpmnElement="StartEvent_Sub5">
+        <dc:Bounds x="92" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="66" y="385" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0qy0233" bpmnElement="ServiceTask_PobranieCertyfikatow">
+        <dc:Bounds x="180" y="308" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1hwwos3" bpmnElement="ServiceTask_PodpisywaniePaczek">
+        <dc:Bounds x="360" y="308" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0tmtdog" bpmnElement="DataObjectRef_PodpisanePaczki">
+        <dc:Bounds x="587" y="205" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="555" y="160" width="100" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1ydfgp1" bpmnElement="ServiceTask_Dystrybucja">
+        <dc:Bounds x="540" y="308" width="130" height="105" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0ada50p" bpmnElement="EndEvent_Sub5">
+        <dc:Bounds x="722" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="696" y="385" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_1bzswqw" bpmnElement="DataOutputAssoc_PodpisanePaczki">
+        <di:waypoint x="605" y="308" />
+        <di:waypoint x="605" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0fun9yi" bpmnElement="Flow_Sub5_01">
+        <di:waypoint x="128" y="360" />
+        <di:waypoint x="180" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_11dvumf" bpmnElement="Flow_Sub5_02">
+        <di:waypoint x="310" y="360" />
+        <di:waypoint x="360" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0spsur5" bpmnElement="Flow_Sub5_03">
+        <di:waypoint x="490" y="360" />
+        <di:waypoint x="540" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1os37kx" bpmnElement="Flow_Sub5_04">
+        <di:waypoint x="670" y="360" />
+        <di:waypoint x="722" y="360" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_15ufh77">
+    <bpmndi:BPMNPlane id="BPMNPlane_19jbghb" bpmnElement="SubProcess_TestySmoke">
+      <bpmndi:BPMNShape id="DataObjectRef_Scenariusze_di" bpmnElement="DataObjectRef_Scenariusze">
+        <dc:Bounds x="360" y="205" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="336" y="160" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_Raport_di" bpmnElement="DataObjectRef_Raport">
+        <dc:Bounds x="880" y="205" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="857" y="160" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_PaczkaStaging_di" bpmnElement="StartEvent_PaczkaStaging">
+        <dc:Bounds x="205" y="347" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="390" width="86" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrzygotowanieUrzadzen_di" bpmnElement="Task_PrzygotowanieUrzadzen">
+        <dc:Bounds x="293" y="320" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WykonanieTestow_di" bpmnElement="Task_WykonanieTestow">
+        <dc:Bounds x="503" y="320" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_BledyKrytyczne_di" bpmnElement="Gateway_BledyKrytyczne" isMarkerVisible="true">
+        <dc:Bounds x="728" y="340" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="711" y="278" width="84" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ZgloszenieDefektu_di" bpmnElement="Task_ZgloszenieDefektu">
+        <dc:Bounds x="668" y="465" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_BledyKrytyczne_di" bpmnElement="EndEvent_BledyKrytyczne">
+        <dc:Bounds x="735" y="597" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="711" y="640" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DokumentacjaWynikow_di" bpmnElement="Task_DokumentacjaWynikow">
+        <dc:Bounds x="813" y="320" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_TestyZaliczone_di" bpmnElement="EndEvent_TestyZaliczone">
+        <dc:Bounds x="1035" y="347" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1011" y="390" width="84" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_Scenariusze_di" bpmnElement="DataInputAssoc_Scenariusze">
+        <di:waypoint x="378" y="255" />
+        <di:waypoint x="378" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_Raport_di" bpmnElement="DataOutputAssoc_Raport">
+        <di:waypoint x="898" y="320" />
+        <di:waypoint x="898" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Start_to_Task1_di" bpmnElement="Flow_Start_to_Task1">
+        <di:waypoint x="241" y="365" />
+        <di:waypoint x="293" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task1_to_Task2_di" bpmnElement="Flow_Task1_to_Task2">
+        <di:waypoint x="463" y="365" />
+        <di:waypoint x="503" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task2_to_GW1_di" bpmnElement="Flow_Task2_to_GW1">
+        <di:waypoint x="673" y="365" />
+        <di:waypoint x="728" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GW1_Nie_di" bpmnElement="Flow_GW1_Nie">
+        <di:waypoint x="778" y="365" />
+        <di:waypoint x="813" y="365" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="787" y="347" width="17" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GW1_Tak_di" bpmnElement="Flow_GW1_Tak">
+        <di:waypoint x="753" y="390" />
+        <di:waypoint x="753" y="465" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="761" y="415" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Zgloszenie_to_EndError_di" bpmnElement="Flow_Zgloszenie_to_EndError">
+        <di:waypoint x="753" y="555" />
+        <di:waypoint x="753" y="597" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task3_to_End_di" bpmnElement="Flow_Task3_to_End">
+        <di:waypoint x="983" y="365" />
+        <di:waypoint x="1035" y="365" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_0e4g9uf">
+    <bpmndi:BPMNPlane id="BPMNPlane_0wpo6x3" bpmnElement="SubProcess_WeryfikacjaDesignu">
+      <bpmndi:BPMNShape id="DataObjectRef_SpecyfikacjaFigma_di" bpmnElement="DataObjectRef_SpecyfikacjaFigma">
+        <dc:Bounds x="360" y="242" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="334" y="179" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_RaportSignOff_di" bpmnElement="DataObjectRef_RaportSignOff">
+        <dc:Bounds x="880" y="227" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="854" y="160" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_TestyFunkcjonalneZakondzone_di" bpmnElement="StartEvent_TestyFunkcjonalneZakondzone">
+        <dc:Bounds x="205" y="369" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="412" width="86" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PobranieMakiet_di" bpmnElement="Task_PobranieMakiet">
+        <dc:Bounds x="293" y="342" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AudytUI_di" bpmnElement="Task_AudytUI">
+        <dc:Bounds x="503" y="342" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CzyZgodnoscUI_di" bpmnElement="Gateway_CzyZgodnoscUI" isMarkerVisible="true">
+        <dc:Bounds x="728" y="362" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="710" y="286" width="86" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ZgloszenieRozbieznosciUI_di" bpmnElement="Task_ZgloszenieRozbieznosciUI">
+        <dc:Bounds x="668" y="502" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_OdrzucenieDesignu_di" bpmnElement="EndEvent_OdrzucenieDesignu">
+        <dc:Bounds x="735" y="649" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="699" y="692" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FormalnySignOff_di" bpmnElement="Task_FormalnySignOff">
+        <dc:Bounds x="848" y="342" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_DesignQAPassed_di" bpmnElement="EndEvent_DesignQAPassed">
+        <dc:Bounds x="1065" y="369" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1041" y="412" width="84" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_Figma_di" bpmnElement="DataInputAssoc_Figma">
+        <di:waypoint x="378" y="292" />
+        <di:waypoint x="378" y="342" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_SignOff_di" bpmnElement="DataOutputAssoc_SignOff">
+        <di:waypoint x="921" y="342" />
+        <di:waypoint x="904" y="277" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_08fluz0" bpmnElement="Flow_00mmxdx">
+        <di:waypoint x="241" y="387" />
+        <di:waypoint x="293" y="387" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1ujuriq" bpmnElement="Flow_0fbngd4">
+        <di:waypoint x="463" y="387" />
+        <di:waypoint x="503" y="387" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1y9evf3" bpmnElement="Flow_0pgzl7k">
+        <di:waypoint x="673" y="387" />
+        <di:waypoint x="728" y="387" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_142vj6j" bpmnElement="Flow_0jg4jz9">
+        <di:waypoint x="778" y="387" />
+        <di:waypoint x="848" y="387" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="805" y="369" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_192vngf" bpmnElement="Flow_0hpk7za">
+        <di:waypoint x="753" y="412" />
+        <di:waypoint x="753" y="502" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="761" y="444" width="119" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1h36wni" bpmnElement="Flow_1pn5oix">
+        <di:waypoint x="753" y="592" />
+        <di:waypoint x="753" y="649" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_018fj34" bpmnElement="Flow_1b1r0oa">
+        <di:waypoint x="1018" y="387" />
+        <di:waypoint x="1065" y="387" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1slllfw">
+    <bpmndi:BPMNPlane id="BPMNPlane_0gyzo3f" bpmnElement="SubProcess_PrzygotowanieMetadanych">
+      <bpmndi:BPMNShape id="DataObjectRef_RawStoreAssets_di" bpmnElement="DataObjectRef_RawStoreAssets">
+        <dc:Bounds x="360" y="275" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="334" y="199" width="88" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_ConfiguredMetadata_di" bpmnElement="DataObjectRef_ConfiguredMetadata">
+        <dc:Bounds x="880" y="250" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="854" y="160" width="88" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_DesignSignOffDone_di" bpmnElement="StartEvent_DesignSignOffDone">
+        <dc:Bounds x="205" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="435" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PobranieZasobow_di" bpmnElement="Task_PobranieZasobow">
+        <dc:Bounds x="293" y="365" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WprowadzenieMetadanych_di" bpmnElement="Task_WprowadzenieMetadanych">
+        <dc:Bounds x="503" y="365" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CzyMetadanePoprawne_di" bpmnElement="Gateway_CzyMetadanePoprawne" isMarkerVisible="true">
+        <dc:Bounds x="728" y="385" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="710" y="309" width="86" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PoprawaMetadanych_di" bpmnElement="Task_PoprawaMetadanych">
+        <dc:Bounds x="668" y="565" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_BledyMetadanych_di" bpmnElement="EndEvent_BledyMetadanych">
+        <dc:Bounds x="735" y="702" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="709" y="745" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ZamrozenieMetadanych_di" bpmnElement="Task_ZamrozenieMetadanych">
+        <dc:Bounds x="858" y="365" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_MetadaneGotowe_di" bpmnElement="EndEvent_MetadaneGotowe">
+        <dc:Bounds x="1095" y="392" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1071" y="435" width="84" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_RawAssets_di" bpmnElement="DataInputAssoc_RawAssets">
+        <di:waypoint x="378" y="325" />
+        <di:waypoint x="378" y="365" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_ConfiguredMetadata_di" bpmnElement="DataOutputAssoc_ConfiguredMetadata">
+        <di:waypoint x="928" y="365" />
+        <di:waypoint x="906" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0slwmrk" bpmnElement="Flow_0ub1981">
+        <di:waypoint x="241" y="410" />
+        <di:waypoint x="293" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_04blemk" bpmnElement="Flow_04o0dzj">
+        <di:waypoint x="463" y="410" />
+        <di:waypoint x="503" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0qx3o35" bpmnElement="Flow_1mhb0eu">
+        <di:waypoint x="673" y="410" />
+        <di:waypoint x="728" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1h5rkfx" bpmnElement="Flow_1f8urw4">
+        <di:waypoint x="778" y="410" />
+        <di:waypoint x="858" y="410" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="810" y="392" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0mmc927" bpmnElement="Flow_1rc0675">
+        <di:waypoint x="753" y="435" />
+        <di:waypoint x="753" y="565" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="761" y="493" width="119" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0l55h76" bpmnElement="Flow_0wwmy5e">
+        <di:waypoint x="753" y="655" />
+        <di:waypoint x="753" y="702" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0d4quhm" bpmnElement="Flow_18hz1eb">
+        <di:waypoint x="1028" y="410" />
+        <di:waypoint x="1095" y="410" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1v2ld7c">
+    <bpmndi:BPMNPlane id="BPMNPlane_0olp9g4" bpmnElement="SubProcess_WyslanieDoSklepow">
+      <bpmndi:BPMNShape id="DataObjectRef_BuildAndMetadata_di" bpmnElement="DataObjectRef_BuildAndMetadata">
+        <dc:Bounds x="360" y="270" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="334" y="207" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_StoreApproval_di" bpmnElement="DataObjectRef_StoreApproval">
+        <dc:Bounds x="895" y="250" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="869" y="160" width="88" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_MetadaneGotowe_di" bpmnElement="StartEvent_MetadaneGotowe">
+        <dc:Bounds x="205" y="397" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="440" width="86" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WyslanieDoSklepu_di" bpmnElement="Task_WyslanieDoSklepu">
+        <dc:Bounds x="293" y="370" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MonitoringStatusu_di" bpmnElement="Task_MonitoringStatusu">
+        <dc:Bounds x="503" y="370" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CzyCertyfikacjaZaliczona_di" bpmnElement="Gateway_CzyCertyfikacjaZaliczona" isMarkerVisible="true">
+        <dc:Bounds x="728" y="390" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="710" y="285" width="86" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ZgloszenieOdrzucenia_di" bpmnElement="Task_ZgloszenieOdrzucenia">
+        <dc:Bounds x="668" y="560" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_OdrzuceniePrzezSklep_di" bpmnElement="EndEvent_OdrzuceniePrzezSklep">
+        <dc:Bounds x="735" y="697" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="709" y="740" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PotwierdzenieStatusu_di" bpmnElement="Task_PotwierdzenieStatusu">
+        <dc:Bounds x="858" y="370" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CertyfikacjaZaliczona_di" bpmnElement="EndEvent_CertyfikacjaZaliczona">
+        <dc:Bounds x="1105" y="397" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1081" y="440" width="84" height="80" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_BuildAndMetadata_di" bpmnElement="DataInputAssoc_BuildAndMetadata">
+        <di:waypoint x="378" y="320" />
+        <di:waypoint x="378" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_StoreApproval_di" bpmnElement="DataOutputAssoc_StoreApproval">
+        <di:waypoint x="933" y="370" />
+        <di:waypoint x="918" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1gg7xa9" bpmnElement="Flow_1dng9p3">
+        <di:waypoint x="241" y="415" />
+        <di:waypoint x="293" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0bpyqyw" bpmnElement="Flow_0bick2f">
+        <di:waypoint x="463" y="415" />
+        <di:waypoint x="503" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0w5j99g" bpmnElement="Flow_1bs5ddp">
+        <di:waypoint x="673" y="415" />
+        <di:waypoint x="728" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_111mu99" bpmnElement="Flow_1knpqle">
+        <di:waypoint x="778" y="415" />
+        <di:waypoint x="858" y="415" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="811" y="397" width="17" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1qnkmg0" bpmnElement="Flow_04rlmr1">
+        <di:waypoint x="753" y="440" />
+        <di:waypoint x="753" y="560" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="742" y="488" width="122" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_11oyq97" bpmnElement="Flow_1w1wrrh">
+        <di:waypoint x="753" y="650" />
+        <di:waypoint x="753" y="697" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_164is20" bpmnElement="Flow_0pcoiz8">
+        <di:waypoint x="1028" y="415" />
+        <di:waypoint x="1105" y="415" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_16u0ahn">
+    <bpmndi:BPMNPlane id="BPMNPlane_0dk7d18" bpmnElement="SubProcess_WydanieProdukcyjne">
+      <bpmndi:BPMNShape id="BPMNShape_0auqnuw" bpmnElement="DataObjectReference_0nd8h50">
+        <dc:Bounds x="370" y="223" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="344" y="160" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_RaportProdukcyjny_di" bpmnElement="DataObjectRef_RaportProdukcyjny">
+        <dc:Bounds x="890" y="208" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="864" y="163" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_CertyfikacjaDone_di" bpmnElement="StartEvent_CertyfikacjaDone">
+        <dc:Bounds x="205" y="350" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="180" y="393" width="86" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UruchomienieRolloutu_di" bpmnElement="Task_UruchomienieRolloutu">
+        <dc:Bounds x="298" y="323" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MonitoringCrashlytics_di" bpmnElement="Task_MonitoringCrashlytics">
+        <dc:Bounds x="513" y="323" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CzyStabilnoscAkceptowalna_di" bpmnElement="Gateway_CzyStabilnoscAkceptowalna" isMarkerVisible="true">
+        <dc:Bounds x="738" y="343" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="720" y="240" width="86" height="93" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WstrzymanieRolloutu_di" bpmnElement="Task_WstrzymanieRolloutu">
+        <dc:Bounds x="678" y="513" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_WydanieWstrzymane_di" bpmnElement="EndEvent_WydanieWstrzymane">
+        <dc:Bounds x="745" y="660" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="696" y="721" width="177" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PelneWdrozenie_di" bpmnElement="Task_PelneWdrozenie">
+        <dc:Bounds x="888" y="323" width="170" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AplikacjaWydanaProdukcyjnie_di" bpmnElement="EndEvent_AplikacjaWydanaProdukcyjnie">
+        <dc:Bounds x="1175" y="350" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1151" y="393" width="84" height="66" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataInputAssoc_StoreApproval_di" bpmnElement="DataInputAssoc_StoreApproval">
+        <di:waypoint x="387" y="273" />
+        <di:waypoint x="385" y="323" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_RaportProdukcyjny_di" bpmnElement="DataOutputAssoc_RaportProdukcyjny">
+        <di:waypoint x="951" y="323" />
+        <di:waypoint x="920" y="258" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_03uma8p" bpmnElement="Flow_1k684xc">
+        <di:waypoint x="241" y="368" />
+        <di:waypoint x="298" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1pti6rb" bpmnElement="Flow_1smv0xs">
+        <di:waypoint x="468" y="368" />
+        <di:waypoint x="513" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_1bjpk60" bpmnElement="Flow_1jakf1k">
+        <di:waypoint x="683" y="368" />
+        <di:waypoint x="738" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_096uybj" bpmnElement="Flow_1scx8m0">
+        <di:waypoint x="788" y="368" />
+        <di:waypoint x="888" y="368" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="807" y="341" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0az8n3t" bpmnElement="Flow_00xtnpa">
+        <di:waypoint x="763" y="393" />
+        <di:waypoint x="763" y="513" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="771" y="441" width="132" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0fs7niq" bpmnElement="Flow_1lgfw2z">
+        <di:waypoint x="763" y="603" />
+        <di:waypoint x="763" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_02olw6v" bpmnElement="Flow_0k913mj">
+        <di:waypoint x="1058" y="368" />
+        <di:waypoint x="1175" y="368" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
