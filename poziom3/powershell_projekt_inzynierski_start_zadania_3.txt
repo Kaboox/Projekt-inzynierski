@@ -1,0 +1,13 @@
+$body = @{
+    processDefinitionId = "Process_Level3_Jira"
+    variables = @{
+        jiraBaseUrl  = "https://student-team-u7or9gky.atlassian.net"
+        jiraEmail    = "s168678@student.uken.krakow.pl"
+        jiraApiToken = "ATATT3xFfGF0BbHHBH94chtLtKxSVRZmaA0ui-f6sK0OQGpV7Dt0DmoD76hg1LoI1ifCV6YTJS07fqWiYJkSEEjQVdZ2chnMGNQrRbM485-uoS_kXbI3TWX-x-ifn8_JJOEFVBzhlwlndsmd15woAGcBdH-i9BzD5GCVO3W9c_rdi8W-3cYyLQ4=CE8307B7"
+        issueKey     = "SCRUM-1"
+        transitionId = "21"
+    }
+} | ConvertTo-Json -Depth 3
+
+$camundaAuth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("demo:demo"))
+Invoke-RestMethod -Uri "http://localhost:8080/v2/process-instances" -Method Post -Headers @{ Authorization = "Basic $camundaAuth"; "Content-Type" = "application/json" } -Body $body
