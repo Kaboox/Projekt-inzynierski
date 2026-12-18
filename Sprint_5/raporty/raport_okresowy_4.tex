@@ -1,0 +1,139 @@
+% Raport okresowy nr 4 (Sprint 4: Poziom 3 i integracja z Jirą).
+% Treść do przeniesienia do oficjalnego szablonu "Raport okresowy" z Moodle/Teams.
+% Miejsca oznaczone \uzup{...} wymagają uzupełnienia przez zespół.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,tabularx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\uzup}[1]{\textcolor{red}{\textbf{[do uzupełnienia: #1]}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\pole}[1]{\par\smallskip\noindent\textbf{#1}~}
+
+\begin{document}
+\begin{titlepage}\centering
+Uniwersytet Komisji Edukacji Narodowej w Krakowie\\Instytut Bezpieczeństwa i Informatyki
+\vspace{3cm}
+
+{\Large\bfseries PROJEKT INŻYNIERSKI}\par\medskip
+Raport z realizacji projektu\par\medskip
+Raport nr 4\\Okres: 18.11.2026 -- 01.12.2026
+\vspace{1.5cm}
+
+{\Large Opracowanie modeli BPMN dla procesów projektu tworzenia aplikacji mobilnej systemu rezerwacji wizyt medycznych i telemedycyny}
+\vspace{1.5cm}
+
+{\small ZESPÓŁ PROJEKTOWY}\par\medskip
+\begin{tabular}{ll}
+Hubert Jedliński & Nr albumu: \uzup{nr albumu}\\
+Kacper Śmietana & Nr albumu: \uzup{nr albumu}\\
+Marek Rychwa & Nr albumu: \uzup{nr albumu}
+\end{tabular}
+\vspace{1cm}
+
+{\small PROWADZĄCY ZAJĘCIA PROJEKTOWE}\par\medskip
+\uzup{stopień, imię i nazwisko}\\\uzup{stopień, imię i nazwisko}
+\vfill
+Rok akademicki: 2026/2027 \quad Semestr: zimowy\\
+Data dokumentu: 18.12.2026 \quad Wersja: 1.0\par\medskip
+Kraków
+\end{titlepage}
+
+\tableofcontents
+
+\section{Postępy prac nad projektem}
+
+\subsection{Zespół projektowy}
+\begin{tabularx}{\textwidth}{@{}lll@{}}\toprule
+Imię i nazwisko & Numer albumu & E-mail\\\midrule
+Hubert Jedliński & \uzup{nr} & \uzup{e-mail}\\
+Kacper Śmietana & \uzup{nr} & \uzup{e-mail}\\
+Marek Rychwa & \uzup{nr} & \uzup{e-mail}\\\bottomrule
+\end{tabularx}
+
+\subsection{Zestawienie zadań}
+\begin{tabularx}{\textwidth}{@{}lYll@{}}\toprule
+Osoba & Zadanie & Stan & Opis\\\midrule
+Hubert Jedliński & Modele Poziomu 3 UX/UI: Badania UX, Design System i WCAG, Design Handoff i Design QA & zakończone & \ref{sec:h1}\\
+Hubert Jedliński & Wykonywalna wersja Design Handoff z integracją z Jirą & zakończone & \ref{sec:h2}\\
+Kacper Śmietana & Model pobrania zgłoszenia z Jiry z integracją przez API & zakończone & \ref{sec:k1}\\
+Kacper Śmietana & Model potoku CI/CD i DevSecOps & zakończone & \ref{sec:k2}\\
+Marek Rychwa & Model testów smoke, funkcjonalnych i manualnych & zakończone & \ref{sec:m1}\\
+Marek Rychwa & Rejestracja wyników testów w Jirze przez REST Connector & zakończone & \ref{sec:m2}\\\bottomrule
+\end{tabularx}
+
+\subsection{Opis wykonanych prac}
+
+\subsubsection{Hubert Jedliński: modele Poziomu 3 UX/UI}\label{sec:h1}
+\pole{Cel i zakres:} rozpisanie na Poziomie 3 trzech podprocesów obszaru UX/UI z Poziomu 1: badań użytkowników, budowy Design Systemu z kontrolą dostępności oraz przekazania projektu do wdrożenia i nadzoru autorskiego.
+\pole{Wykonane prace:} opracowanie modeli \emph{Badania UX pacjentów} (od zgłoszenia potrzeby do zatwierdzonych User Stories, z weryfikacją ścieżki przez konsultanta medycznego pod kątem triażu i RODO), \emph{Design System i WCAG 2.1 AA} (audyt dostępności wykonywany przez inną osobę niż autor makiet, publikacja biblioteki dopiero po wyniku pozytywnym) oraz \emph{Design Handoff i Design QA} (uzupełnienie stanów skrajnych przed wystawieniem zadań, rejestracja i naprawa defektów wizualnych). Modele zawierają pule współpracujących ról i przepływy komunikatów.
+\pole{Rezultat i weryfikacja:} trzy modele BPMN 2.0 w Camunda Modeler, przekazane zespołowi w komplecie modeli Poziomu 3 (Z1). \uzup{czy i jak modele sprawdzono w tym okresie, np. symulacja tokenów w Camunda Modeler}
+\pole{Materiały potwierdzające:} Z1.
+
+\subsubsection{Hubert Jedliński: Design Handoff z integracją z Jirą}\label{sec:h2}
+\pole{Cel i zakres:} pokazanie, że model Poziomu 3 może sterować pracą zespołu w prawdziwym narzędziu: zakładać zgłoszenia w Jira Cloud na kolejnych etapach przekazania projektu.
+\pole{Wykonane prace:} przygotowanie wykonywalnej wersji procesu Design Handoff dla Camunda 8 Run z sześcioma zadaniami automatycznymi: utworzenie epika, eksport tokenów, zgłoszenie braków w makietach, utworzenie zadań wdrożeniowych, rejestracja defektu UI i protokół odbioru (Design Sign-off). Zadania obsługiwał worker w Node.js łączący się z Jira Cloud.
+\pole{Rezultat i weryfikacja:} model \texttt{poziom3\_design\_handoff\_jira\_demo.bpmn} wdrożony w Camunda 8 Run. \uzup{wynik przebiegu z Jirą: data, zrzut ekranu z Operate i z Jiry}
+\pole{Materiały potwierdzające:} Z1, Z2.
+
+\subsubsection{Kacper Śmietana: pobranie zgłoszenia z Jiry}\label{sec:k1}
+\pole{Cel i zakres:} model wykonywalny rozpoczęcia zadania programistycznego na podstawie zgłoszenia z backlogu w Jirze.
+\pole{Wykonane prace:} model \emph{Poziom 3 -- Integracja Jira API} z trzema wywołaniami REST Jira Cloud przez wbudowany w Camundę REST Connector: pobranie zgłoszenia (GET), komentarz z brakami specyfikacji (POST) i zmiana statusu na \emph{In Progress} (POST). Bramka \emph{Czy specyfikacja jest kompletna?} decyduje o dalszej ścieżce. Proces uruchamiany przez REST API Camundy.
+\pole{Rezultat i weryfikacja:} proces wykonany w Camunda 8 Run na prawdziwym zgłoszeniu w Jira Cloud. Przebieg i zmianę statusu w Jirze dokumentują zrzuty ekranu z Operate i z Jiry (Z3).
+\pole{Materiały potwierdzające:} Z3.
+
+\subsubsection{Kacper Śmietana: potok CI/CD i DevSecOps}\label{sec:k2}
+\pole{Cel i zakres:} rozpisanie automatycznej weryfikacji, budowania i dystrybucji paczek aplikacji.
+\pole{Wykonane prace:} model potoku z bramką \emph{Czy testy i kompilacja przeszły pomyślnie?} przed analizą bezpieczeństwa oraz Quality Gate (SAST, audyt zależności) przed pobraniem kluczy do podpisania paczki; dystrybucja do Firebase App Distribution i TestFlight.
+\pole{Rezultat i weryfikacja:} model opisowy (niewykonywalny) w komplecie Poziomu 3 (Z1). \uzup{sposób sprawdzenia w tym okresie}
+\pole{Materiały potwierdzające:} Z1.
+
+\subsubsection{Marek Rychwa: model testów}\label{sec:m1}
+\pole{Cel i zakres:} model fazy testów na urządzeniach: testy smoke, funkcjonalne, płatności, ochrony danych i regresji.
+\pole{Wykonane prace:} model \emph{Poziom 3 -- Testy Smoke i Manualne QA}. Szybki test smoke odrzuca niestabilną paczkę przed dłuższymi testami rezerwacji, płatności i ochrony danych, a druga bramka oddziela defekty blokujące od paczki gotowej do wydania.
+\pole{Rezultat i weryfikacja:} model wykonywalny w komplecie Poziomu 3 (Z1). \uzup{sposób sprawdzenia w tym okresie}
+\pole{Materiały potwierdzające:} Z1.
+
+\subsubsection{Marek Rychwa: wyniki testów w Jirze}\label{sec:m2}
+\pole{Cel i zakres:} zapis wyników testów w Jira Cloud bez ręcznego przepisywania, tak aby defekty trafiały do backlogu zespołu.
+\pole{Wykonane prace:} trzy zadania automatyczne w modelu testów korzystające z REST Connectora Camundy: zgłoszenie blokera po nieudanym teście smoke, rejestracja defektu po testach manualnych oraz komentarz z raportem akceptacji QA przy paczce gotowej do wydania.
+\pole{Rezultat i weryfikacja:} model gotowy do wykonania w Camunda 8 Run z połączeniem z Jirą (Z1). \uzup{wynik przebiegu z Jirą}
+\pole{Materiały potwierdzające:} Z1.
+
+\subsection{Problemy i zmiany w planie}
+\begin{itemize}
+\item Komplet modeli Poziomu 3 został przekazany 04.12.2026, trzy dni po końcu okresu, a zrzuty z przebiegu integracji z Jirą trafiły do repozytorium tego samego dnia. Nie wpłynęło to na harmonogram kolejnego etapu.
+\item Integracja z Jirą powstała w dwóch modelach jako REST Connector (Kacper, Marek), a w Design Handoff jako osobny worker w Node.js (Hubert). Dane dostępowe do Jiry były przekazywane jako zmienne procesu. Ujednolicenie sposobu integracji przeniesiono na kolejny okres.
+\item W komplecie Poziomu 3 brakowało wymaganych przez Kartę Projektu modeli procedur wyjątkowych (odrzucenie przez sklep, hotfix, monitoring wydania). Przeniesiono je na kolejny okres, zgodnie z harmonogramem fazy utrzymaniowej.
+\end{itemize}
+
+\subsection{Plan prac na kolejny okres}
+\begin{tabularx}{\textwidth}{@{}YlY@{}}\toprule
+Zadanie & Odpowiedzialni & Oczekiwany rezultat\\\midrule
+Modele procedur wyjątkowych: Rejection Loop, Hotfix, Telemetria & Marek & trzy modele Poziomu 3 fazy utrzymania\\
+Walidacja wszystkich modeli (przepływ tokenów, wykonanie w Camundzie) & Marek & raport walidacji, modele bez zakleszczeń\\
+Poprawki Poziomu 1 i modeli UX po walidacji & Hubert & spójne modele obszaru UX/UI\\
+Poprawki Poziomu 2 i potoku CI/CD po walidacji & Kacper & spójne modele obszaru developmentu\\
+Jednolity sposób integracji z Jirą & Kacper & wszystkie modele łączą się z Jirą tak samo\\
+Draft dokumentacji w \LaTeX{} & cały zespół & wersja robocza dokumentacji projektowej\\\bottomrule
+\end{tabularx}
+
+\subsection{Wykorzystanie AI i materiałów zewnętrznych}
+\pole{AI:} \uzup{czy w tym okresie korzystano z AI; jeśli tak: narzędzie, zadanie, osoba i sposób weryfikacji}
+\pole{Materiały zewnętrzne:} Camunda 8 Run i Camunda Modeler (modelowanie i wykonanie), wbudowany REST Connector Camundy, dokumentacja Jira Cloud REST API. Nie wykorzystano cudzych fragmentów kodu ani modeli.
+
+\subsection{Załączniki i aktualna wersja projektu}
+\pole{Repozytorium lub miejsce przechowywania materiałów:} \url{https://github.com/Kaboox/Projekt-inzynierski} oraz strona zespołu w Notion (Montownia).
+\pole{Wersja na koniec okresu:} \texttt{bpmn\_poziom\_3\_pelny\_zespol3.zip} (04.12.2026); repozytorium: commit \texttt{ad4fa08} (04.12.2026).
+
+\smallskip
+\begin{tabularx}{\textwidth}{@{}llY@{}}\toprule
+Oznaczenie & Plik / odnośnik & Opis i powiązane zadanie\\\midrule
+Z1 & \texttt{bpmn\_poziom\_3\_pelny\_zespol3.zip} & komplet modeli Poziomu 3 (pkt \ref{sec:h1}, \ref{sec:k2}, \ref{sec:m1}, \ref{sec:m2})\\
+Z2 & \texttt{poziom3\_design\_handoff\_jira\_demo.bpmn} & wykonywalna wersja Design Handoff z integracją z Jirą (pkt \ref{sec:h2})\\
+Z3 & repozytorium, folder \texttt{poziom3} & zrzuty z Operate i status zgłoszenia w Jirze po wykonaniu procesu (pkt \ref{sec:k1})\\\bottomrule
+\end{tabularx}
+\end{document}

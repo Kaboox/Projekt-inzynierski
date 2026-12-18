@@ -1,0 +1,46 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "schemaVersion": 16,
+  "type": "default",
+  "id": "handoff-start",
+  "components": [
+    {
+      "type": "text",
+      "text": "## Zgłoszenie makiet Hi-Fi do Handoffu",
+      "id": "handoff-start_0"
+    },
+    {
+      "type": "textfield",
+      "key": "title",
+      "label": "Nazwa ekranu lub funkcji",
+      "validate": {
+        "required": true
+      },
+      "id": "handoff-start_1"
+    },
+    {
+      "type": "textfield",
+      "key": "figmaUrl",
+      "label": "Link do makiet (Figma)",
+      "validate": {
+        "validationType": "custom",
+        "pattern": "^https?://.+"
+      },
+      "id": "handoff-start_2"
+    },
+    {
+      "type": "textfield",
+      "key": "requestedBy",
+      "label": "Zgłaszający",
+      "id": "handoff-start_3"
+    },
+    {
+      "type": "textarea",
+      "key": "tasks",
+      "label": "Zadania wdrożeniowe (jedno w linii)",
+      "description": "Puste pole = zestaw domyślny.",
+      "id": "handoff-start_4"
+    }
+  ]
+}

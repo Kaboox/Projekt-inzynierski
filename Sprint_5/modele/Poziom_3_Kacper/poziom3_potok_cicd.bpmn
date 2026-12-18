@@ -1,0 +1,384 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Kacper_CICD" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="8e29e09" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collaboration_Kacper_CICD">
+    <bpmn:participant id="Participant_KacperPipeline" name="Kacper Śmietana - Zautomatyzowany Potok Mobile DevSecOps i CI/CD (Poziom 3)" processRef="Process_Kacper_CICD"/>
+    <bpmn:participant id="Participant_HubertExt" name="Hubert Jedliński (Mobile UI/UX Designer)"/>
+    <bpmn:participant id="Participant_MarekExt" name="Marek Rychwa (Mobile QA &amp; Release Operations)"/>
+    <bpmn:messageFlow id="MF_K_1" name="Przekazanie tokenów JSON i zadań UI" sourceRef="Participant_HubertExt" targetRef="Start_Kacper_PushTrigger"/>
+    <bpmn:messageFlow id="MF_K_2" name="Dystrybucja paczki .ipa/.aab (TestFlight)" sourceRef="Task_K_Dystrybucja" targetRef="Participant_HubertExt"/>
+    <bpmn:messageFlow id="MF_K_3" name="Dystrybucja paczki do testów Staging" sourceRef="Task_K_Dystrybucja" targetRef="Participant_MarekExt"/>
+    <bpmn:messageFlow id="MF_K_4" name="Zgłoszenie defektu UI / błędu funkcjonalnego" sourceRef="Participant_HubertExt" targetRef="Event_CatchBugReport"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Kacper_CICD" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Kacper">
+      <bpmn:lane id="Lane_Dev" name="Mobile Developer (Kacper)">
+        <bpmn:flowNodeRef>Start_Kacper_PushTrigger</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_PobranieTokenow</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_ImplementacjaLogiki</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_CommitPush</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_PoprawaPodatnosci</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_CatchBugReport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_ObslugaZgloszenia</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_CI" name="Automatyczny Runner CI/CD (GitHub Actions / Fastlane)">
+        <bpmn:flowNodeRef>Task_K_InicjalizacjaSrodowiska</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_TestyJednostkowe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_TestyUnit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_PodpisywaniePaczek</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_Dystrybucja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_K_BuildZakonczonySukcesem</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SecOps" name="Bramka Bezpieczeństwa DevSecOps (SAST &amp; Audyt)">
+        <bpmn:flowNodeRef>Task_K_StatycznaAnalizaSAST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_K_AudytZaleznosciOWASP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SecurityGate</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Kacper_PushTrigger" name="Otrzymanie tokenów JSON i backlogu UI / Rozpoczęcie zadania">
+      <bpmn:outgoing>Flow_K_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEvent_K_1"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_K_PobranieTokenow" name="Automatyczna synchronizacja tokenów (Style Dictionary -&gt; Theme Compose/SwiftUI)">
+      <bpmn:incoming>Flow_K_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_2</bpmn:outgoing>
+      <bpmn:property id="Prop_K_1" name="__targetRef_placeholder"/>
+      <bpmn:dataInputAssociation id="DIA_K_1">
+        <bpmn:sourceRef>DataObject_TokensInput</bpmn:sourceRef>
+        <bpmn:targetRef>Prop_K_1</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:dataObjectReference id="DataObject_TokensInput" name="Style Dictionary JSON &amp; SVG" dataObjectRef="DO_TokensInput"/>
+    <bpmn:dataObject id="DO_TokensInput"/>
+    <bpmn:userTask id="Task_K_ImplementacjaLogiki" name="Implementacja logiki e-Wizyty, integracji API i widoków medycznych">
+      <bpmn:incoming>Flow_K_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Retry_FixBugs</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_K_CommitPush" name="Utworzenie Pull Request i Commit do repozytorium Git">
+      <bpmn:incoming>Flow_K_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_K_InicjalizacjaSrodowiska" name="Wyzwalacz potoku (Webhook): Konfiguracja wirtualnego środowiska macOS/Ubuntu">
+      <bpmn:incoming>Flow_K_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_K_TestyJednostkowe" name="Automatyczne testy jednostkowe i integracyjne logiki kalendarza (JUnit/XCTest)">
+      <bpmn:incoming>Flow_K_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_6</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_K_1">
+        <bpmn:targetRef>DataObject_RaportTestow</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataObjectReference id="DataObject_RaportTestow" name="Raport Pokrycia i Testów (JUnit XML)" dataObjectRef="DO_RaportTestow"/>
+    <bpmn:dataObject id="DO_RaportTestow"/>
+    <bpmn:exclusiveGateway id="Gateway_TestyUnit" name="Czy testy jednostkowe i kompilacja przeszły pomyślnie?">
+      <bpmn:incoming>Flow_K_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Unit_Pass</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Unit_Fail</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_K_StatycznaAnalizaSAST" name="Statyczna analiza kodu SAST (SonarQube) - wykrywanie luk i wycieków sekretów">
+      <bpmn:incoming>Flow_Unit_Pass</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_K_AudytZaleznosciOWASP" name="Audyt bezpieczeństwa bibliotek zewnętrznych (OWASP Dependency-Check)">
+      <bpmn:incoming>Flow_K_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_K_2">
+        <bpmn:targetRef>DataObject_RaportSAST</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataObjectReference id="DataObject_RaportSAST" name="Raport Bezpieczeństwa DevSecOps (SonarQube/OWASP)" dataObjectRef="DO_RaportSAST"/>
+    <bpmn:dataObject id="DO_RaportSAST"/>
+    <bpmn:exclusiveGateway id="Gateway_SecurityGate" name="Quality Gate Bezpieczeństwa: 0 luk krytycznych / podatności?">
+      <bpmn:incoming>Flow_K_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sec_Pass</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Sec_Fail</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_K_PoprawaPodatnosci" name="Analiza raportu podatności, aktualizacja bibliotek i refaktoryzacja kodu">
+      <bpmn:incoming>Flow_Sec_Fail</bpmn:incoming>
+      <bpmn:incoming>Flow_Unit_Fail</bpmn:incoming>
+      <bpmn:outgoing>Flow_Retry_DevFix</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_K_PodpisywaniePaczek" name="Bezpieczne pobranie kluczy (keystore/provisioning) i podpisywanie .aab / .ipa">
+      <bpmn:incoming>Flow_Sec_Pass</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_9</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_K_3">
+        <bpmn:targetRef>DataObject_Artefakty</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataObjectReference id="DataObject_Artefakty" name="Podpisane paczki instalacyjne (.aab / .ipa)" dataObjectRef="DO_Artefakty"/>
+    <bpmn:dataObject id="DO_Artefakty"/>
+    <bpmn:sendTask id="Task_K_Dystrybucja" name="Dystrybucja do Firebase App Distribution / Apple TestFlight">
+      <bpmn:incoming>Flow_K_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_K_10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_K_BuildZakonczonySukcesem" name="Paczka testowa opublikowana - odblokowano Design QA i Staging QA">
+      <bpmn:incoming>Flow_K_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Event_CatchBugReport" name="Otrzymano zgłoszenie defektu (UI Bug / Funkcjonalny)">
+      <bpmn:outgoing>Flow_K_11</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgEvent_K_Bug"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_K_ObslugaZgloszenia" name="Klasyfikacja błędu w backlogu (Jira/GitHub Issues) i przygotowanie poprawki">
+      <bpmn:incoming>Flow_K_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Retry_FixBugs</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_K_1" sourceRef="Start_Kacper_PushTrigger" targetRef="Task_K_PobranieTokenow"/>
+    <bpmn:sequenceFlow id="Flow_K_2" sourceRef="Task_K_PobranieTokenow" targetRef="Task_K_ImplementacjaLogiki"/>
+    <bpmn:sequenceFlow id="Flow_K_3" sourceRef="Task_K_ImplementacjaLogiki" targetRef="Task_K_CommitPush"/>
+    <bpmn:sequenceFlow id="Flow_K_4" sourceRef="Task_K_CommitPush" targetRef="Task_K_InicjalizacjaSrodowiska"/>
+    <bpmn:sequenceFlow id="Flow_K_5" sourceRef="Task_K_InicjalizacjaSrodowiska" targetRef="Task_K_TestyJednostkowe"/>
+    <bpmn:sequenceFlow id="Flow_K_6" sourceRef="Task_K_TestyJednostkowe" targetRef="Gateway_TestyUnit"/>
+    <bpmn:sequenceFlow id="Flow_Unit_Pass" name="Testy OK" sourceRef="Gateway_TestyUnit" targetRef="Task_K_StatycznaAnalizaSAST"/>
+    <bpmn:sequenceFlow id="Flow_Unit_Fail" name="Błąd kompilacji / testów" sourceRef="Gateway_TestyUnit" targetRef="Task_K_PoprawaPodatnosci"/>
+    <bpmn:sequenceFlow id="Flow_K_7" sourceRef="Task_K_StatycznaAnalizaSAST" targetRef="Task_K_AudytZaleznosciOWASP"/>
+    <bpmn:sequenceFlow id="Flow_K_8" sourceRef="Task_K_AudytZaleznosciOWASP" targetRef="Gateway_SecurityGate"/>
+    <bpmn:sequenceFlow id="Flow_Sec_Pass" name="Brak podatności" sourceRef="Gateway_SecurityGate" targetRef="Task_K_PodpisywaniePaczek"/>
+    <bpmn:sequenceFlow id="Flow_Sec_Fail" name="Wykryto luki (Fail Gate)" sourceRef="Gateway_SecurityGate" targetRef="Task_K_PoprawaPodatnosci"/>
+    <bpmn:sequenceFlow id="Flow_Retry_DevFix" sourceRef="Task_K_PoprawaPodatnosci" targetRef="Task_K_CommitPush"/>
+    <bpmn:sequenceFlow id="Flow_K_9" sourceRef="Task_K_PodpisywaniePaczek" targetRef="Task_K_Dystrybucja"/>
+    <bpmn:sequenceFlow id="Flow_K_10" sourceRef="Task_K_Dystrybucja" targetRef="End_K_BuildZakonczonySukcesem"/>
+    <bpmn:sequenceFlow id="Flow_K_11" sourceRef="Event_CatchBugReport" targetRef="Task_K_ObslugaZgloszenia"/>
+    <bpmn:sequenceFlow id="Flow_Retry_FixBugs" sourceRef="Task_K_ObslugaZgloszenia" targetRef="Task_K_ImplementacjaLogiki"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Kacper_CICD">
+    <bpmndi:BPMNPlane id="BPMNPlane_Kacper_CICD" bpmnElement="Collaboration_Kacper_CICD">
+      <bpmndi:BPMNShape id="Participant_KacperPipeline_di" bpmnElement="Participant_KacperPipeline" isHorizontal="true">
+        <dc:Bounds x="160.0" y="70.0" width="1680.0" height="720.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SecOps_di" bpmnElement="Lane_SecOps" isHorizontal="true">
+        <dc:Bounds x="190.0" y="530.0" width="1650.0" height="260.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_CI_di" bpmnElement="Lane_CI" isHorizontal="true">
+        <dc:Bounds x="190" y="350" width="1650" height="180"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Dev_di" bpmnElement="Lane_Dev" isHorizontal="true">
+        <dc:Bounds x="190.0" y="70.0" width="1650.0" height="280.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Kacper_PushTrigger_di" bpmnElement="Start_Kacper_PushTrigger">
+        <dc:Bounds x="232" y="232" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="208" y="275" width="85" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_PobranieTokenow_di" bpmnElement="Task_K_PobranieTokenow">
+        <dc:Bounds x="310" y="210" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_TokensInput_di" bpmnElement="DataObject_TokensInput">
+        <dc:Bounds x="347.0" y="300.0" width="36" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="390" y="310" width="80" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_ImplementacjaLogiki_di" bpmnElement="Task_K_ImplementacjaLogiki">
+        <dc:Bounds x="460" y="210" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_CommitPush_di" bpmnElement="Task_K_CommitPush">
+        <dc:Bounds x="610" y="210" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_InicjalizacjaSrodowiska_di" bpmnElement="Task_K_InicjalizacjaSrodowiska">
+        <dc:Bounds x="610" y="400" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_TestyJednostkowe_di" bpmnElement="Task_K_TestyJednostkowe">
+        <dc:Bounds x="760" y="400" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_RaportTestow_di" bpmnElement="DataObject_RaportTestow">
+        <dc:Bounds x="797" y="490" width="36" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="777" y="543" width="76" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestyUnit_di" bpmnElement="Gateway_TestyUnit" isMarkerVisible="true">
+        <dc:Bounds x="915" y="415" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="898" y="370" width="84" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_StatycznaAnalizaSAST_di" bpmnElement="Task_K_StatycznaAnalizaSAST">
+        <dc:Bounds x="1000" y="580" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_AudytZaleznosciOWASP_di" bpmnElement="Task_K_AudytZaleznosciOWASP">
+        <dc:Bounds x="1150" y="580" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_RaportSAST_di" bpmnElement="DataObject_RaportSAST">
+        <dc:Bounds x="1187" y="670" width="36" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1165" y="723" width="80" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SecurityGate_di" bpmnElement="Gateway_SecurityGate" isMarkerVisible="true">
+        <dc:Bounds x="1305" y="595" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1288" y="650" width="85" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_PoprawaPodatnosci_di" bpmnElement="Task_K_PoprawaPodatnosci">
+        <dc:Bounds x="1150" y="210" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_PodpisywaniePaczek_di" bpmnElement="Task_K_PodpisywaniePaczek">
+        <dc:Bounds x="1400" y="400" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObject_Artefakty_di" bpmnElement="DataObject_Artefakty">
+        <dc:Bounds x="1437" y="490" width="36" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1415" y="543" width="80" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_Dystrybucja_di" bpmnElement="Task_K_Dystrybucja">
+        <dc:Bounds x="1550" y="400" width="110" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_K_BuildZakonczonySukcesem_di" bpmnElement="End_K_BuildZakonczonySukcesem">
+        <dc:Bounds x="1712" y="422" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1690" y="465" width="81" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchBugReport_di" bpmnElement="Event_CatchBugReport">
+        <dc:Bounds x="282.0" y="110.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="245" y="152" width="110" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_K_ObslugaZgloszenia_di" bpmnElement="Task_K_ObslugaZgloszenia">
+        <dc:Bounds x="460.0" y="88.0" width="110.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_K_1_di" bpmnElement="Flow_K_1">
+        <di:waypoint x="268" y="250"/>
+        <di:waypoint x="310" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_2_di" bpmnElement="Flow_K_2">
+        <di:waypoint x="420" y="250"/>
+        <di:waypoint x="460" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_3_di" bpmnElement="Flow_K_3">
+        <di:waypoint x="570" y="250"/>
+        <di:waypoint x="610" y="250"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_4_di" bpmnElement="Flow_K_4">
+        <di:waypoint x="665" y="290"/>
+        <di:waypoint x="665" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_5_di" bpmnElement="Flow_K_5">
+        <di:waypoint x="720" y="440"/>
+        <di:waypoint x="760" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_6_di" bpmnElement="Flow_K_6">
+        <di:waypoint x="870" y="440"/>
+        <di:waypoint x="915" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Unit_Pass_di" bpmnElement="Flow_Unit_Pass">
+        <di:waypoint x="940" y="465"/>
+        <di:waypoint x="940" y="620"/>
+        <di:waypoint x="1000" y="620"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="945" y="540" width="45" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Unit_Fail_di" bpmnElement="Flow_Unit_Fail">
+        <di:waypoint x="940" y="415"/>
+        <di:waypoint x="940" y="250"/>
+        <di:waypoint x="1150" y="250"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870" y="320" width="65" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_7_di" bpmnElement="Flow_K_7">
+        <di:waypoint x="1110" y="620"/>
+        <di:waypoint x="1150" y="620"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_8_di" bpmnElement="Flow_K_8">
+        <di:waypoint x="1260" y="620"/>
+        <di:waypoint x="1305" y="620"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sec_Pass_di" bpmnElement="Flow_Sec_Pass">
+        <di:waypoint x="1330" y="595"/>
+        <di:waypoint x="1330" y="440"/>
+        <di:waypoint x="1400" y="440"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1335" y="515" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sec_Fail_di" bpmnElement="Flow_Sec_Fail">
+        <di:waypoint x="1355" y="620"/>
+        <di:waypoint x="1450" y="620"/>
+        <di:waypoint x="1450" y="250"/>
+        <di:waypoint x="1260" y="250"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1360" y="600" width="67" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Retry_DevFix_di" bpmnElement="Flow_Retry_DevFix">
+        <di:waypoint x="1205" y="210"/>
+        <di:waypoint x="1205" y="170"/>
+        <di:waypoint x="665" y="170"/>
+        <di:waypoint x="665" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_9_di" bpmnElement="Flow_K_9">
+        <di:waypoint x="1510" y="440"/>
+        <di:waypoint x="1550" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_10_di" bpmnElement="Flow_K_10">
+        <di:waypoint x="1660" y="440"/>
+        <di:waypoint x="1712" y="440"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_K_11_di" bpmnElement="Flow_K_11">
+        <di:waypoint x="318" y="128"/>
+        <di:waypoint x="460" y="128"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Retry_FixBugs_di" bpmnElement="Flow_Retry_FixBugs">
+        <di:waypoint x="515" y="168"/>
+        <di:waypoint x="515" y="210"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_MarekExt_di" bpmnElement="Participant_MarekExt" isHorizontal="true">
+        <dc:Bounds x="150" y="850" width="1680" height="90"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_HubertExt_di" bpmnElement="Participant_HubertExt" isHorizontal="true">
+        <dc:Bounds x="160" y="-160" width="1680" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DIA_K_1_di" bpmnElement="DIA_K_1">
+        <di:waypoint x="365" y="300"/>
+        <di:waypoint x="365" y="290"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_K_1_di" bpmnElement="DOA_K_1">
+        <di:waypoint x="815" y="480"/>
+        <di:waypoint x="815" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_K_2_di" bpmnElement="DOA_K_2">
+        <di:waypoint x="1205" y="660"/>
+        <di:waypoint x="1205" y="670"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_K_3_di" bpmnElement="DOA_K_3">
+        <di:waypoint x="1455" y="480"/>
+        <di:waypoint x="1455" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_K_1_di" bpmnElement="MF_K_1">
+        <di:waypoint x="250" y="-90"/>
+        <di:waypoint x="250" y="232"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="160" y="-24" width="80" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_K_2_di" bpmnElement="MF_K_2">
+        <di:waypoint x="1605" y="400"/>
+        <di:waypoint x="1605" y="-90"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1610" y="-58" width="85" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_K_3_di" bpmnElement="MF_K_3">
+        <di:waypoint x="1605" y="480"/>
+        <di:waypoint x="1605" y="850"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1610" y="803" width="85" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_K_4_di" bpmnElement="MF_K_4">
+        <di:waypoint x="300" y="-90"/>
+        <di:waypoint x="300" y="110"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="310" y="-40" width="110" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

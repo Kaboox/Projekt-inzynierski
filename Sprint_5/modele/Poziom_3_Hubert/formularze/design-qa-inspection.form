@@ -1,0 +1,54 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "schemaVersion": 16,
+  "type": "default",
+  "id": "design-qa-inspection",
+  "components": [
+    {
+      "type": "text",
+      "text": "## Inspekcja Design QA na telefonie",
+      "id": "design-qa-inspection_0"
+    },
+    {
+      "type": "checkbox",
+      "key": "pixelPerfect",
+      "label": "Wdrożenie jest w 100% zgodne z makietą",
+      "defaultValue": false,
+      "id": "design-qa-inspection_1"
+    },
+    {
+      "type": "textarea",
+      "key": "defects",
+      "label": "Opis niezgodności",
+      "conditional": {
+        "hide": "=pixelPerfect"
+      },
+      "validate": {
+        "required": true
+      },
+      "id": "design-qa-inspection_2"
+    },
+    {
+      "type": "textarea",
+      "key": "screenshotUrls",
+      "label": "Linki do zrzutów ekranu (jeden w linii)",
+      "conditional": {
+        "hide": "=pixelPerfect"
+      },
+      "id": "design-qa-inspection_3"
+    },
+    {
+      "type": "textfield",
+      "key": "approvedBy",
+      "label": "Zatwierdzający",
+      "conditional": {
+        "hide": "=not(pixelPerfect)"
+      },
+      "validate": {
+        "required": true
+      },
+      "id": "design-qa-inspection_4"
+    }
+  ]
+}

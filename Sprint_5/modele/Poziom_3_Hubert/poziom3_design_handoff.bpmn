@@ -1,0 +1,367 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Process_DesignHandoff" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collab_Process_DesignHandoff">
+    <bpmn:participant id="Pool_Main" name="Hubert Jedliński – Design Handoff i inspekcja Design QA (Poziom 3)" processRef="Process_DesignHandoff"/>
+    <bpmn:participant id="Pool_A0" name="Potok CI/CD (Firebase / TestFlight)"/>
+    <bpmn:messageFlow id="MF_1" name="Build gotowy do testów" sourceRef="Pool_A0" targetRef="Event_H_Build"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_DesignHandoff" name="Design Handoff i inspekcja Design QA (Poziom 3)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="UI/UX Designer (Hubert)">
+        <bpmn:flowNodeRef>Start_H_Handoff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_DevMode</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Eksport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Uzupelnienie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Zadania</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_H_Build</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_H_Build</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_H_Build</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_H_Build</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_PonBuild</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Inspekcja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_H_Pixel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Defekty</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Signoff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_H_Handoff</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="Mobile Developer (Kacper) / QA (Marek)">
+        <bpmn:flowNodeRef>Task_H_Kickoff</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_H_Stany</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Naprawa</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_H_Handoff" name="Zatwierdzono makiety Hi-Fi i bibliotekę komponentów">
+      <bpmn:outgoing>Flow_01_Start_H_Handoff_Task_H_DevMode</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_H_DevMode" name="Specyfikacja w Figma Dev Mode (siatka 8 pt, auto-layout)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01_Start_H_Handoff_Task_H_DevMode</bpmn:incoming>
+      <bpmn:outgoing>Flow_02_Task_H_DevMode_Task_H_Eksport</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_H_Eksport" name="Eksport tokenów do JSON (Style Dictionary) i wektorów SVG">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="handoff-export-tokens" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02_Task_H_DevMode_Task_H_Eksport</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_Task_H_Eksport_Task_H_Kickoff</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_H_Kickoff" name="Sesja kick-off: wykonalność i stany skrajne">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03_Task_H_Eksport_Task_H_Kickoff</bpmn:incoming>
+      <bpmn:incoming>Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff</bpmn:incoming>
+      <bpmn:outgoing>Flow_04_Task_H_Kickoff_Gateway_H_Stany</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_H_Stany" name="Czy makiety pokrywają stany skrajne?" default="Flow_07_Gateway_H_Stany_Task_H_Zadania">
+      <bpmn:incoming>Flow_04_Task_H_Kickoff_Gateway_H_Stany</bpmn:incoming>
+      <bpmn:outgoing>Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_07_Gateway_H_Stany_Task_H_Zadania</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_H_Uzupelnienie" name="Uzupełnienie stanów pustych i błędów sieci w Figmie">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie</bpmn:incoming>
+      <bpmn:outgoing>Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Zadania" name="Wystawienie i olinkowanie zadań w backlogu (Jira)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07_Gateway_H_Stany_Task_H_Zadania</bpmn:incoming>
+      <bpmn:outgoing>Flow_08_Task_H_Zadania_Gw_H_Build</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_H_Build">
+      <bpmn:incoming>Flow_08_Task_H_Zadania_Gw_H_Build</bpmn:incoming>
+      <bpmn:incoming>Flow_15_Task_H_PonBuild_Ev_H_Build</bpmn:incoming>
+      <bpmn:incoming>Flow_19_Task_H_Naprawa_Gw_H_Build</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_Gw_H_Build_Ev_H_Build</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:eventBasedGateway id="Ev_H_Build">
+      <bpmn:incoming>Flow_09_Gw_H_Build_Ev_H_Build</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_Ev_H_Build_Event_H_Build</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13_Ev_H_Build_Timer_H_Build</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_H_Build" name="Otrzymano testowy build z CI/CD">
+      <bpmn:incoming>Flow_10_Ev_H_Build_Event_H_Build</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Event_H_Build_Task_H_Inspekcja</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Event_H_Build_def" messageRef="Message_BuildGotowy"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Timer_H_Build" name="Brak buildu przez 5 dni">
+      <bpmn:incoming>Flow_13_Ev_H_Build_Timer_H_Build</bpmn:incoming>
+      <bpmn:outgoing>Flow_14_Timer_H_Build_Task_H_PonBuild</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_H_Build_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P5D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_H_PonBuild" name="Wyjaśnienie opóźnienia z deweloperem">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14_Timer_H_Build_Task_H_PonBuild</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Task_H_PonBuild_Ev_H_Build</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Inspekcja" name="Inspekcja Design QA na urządzeniach iOS i Android">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11_Event_H_Build_Task_H_Inspekcja</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_Task_H_Inspekcja_Gateway_H_Pixel</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_H_Pixel" name="Czy implementacja jest zgodna z makietami?" default="Flow_16_Gateway_H_Pixel_Task_H_Signoff">
+      <bpmn:incoming>Flow_12_Task_H_Inspekcja_Gateway_H_Pixel</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Gateway_H_Pixel_Task_H_Signoff</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17_Gateway_H_Pixel_Task_H_Defekty</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_H_Defekty" name="Rejestracja defektów UI ze zrzutami ekranu">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_17_Gateway_H_Pixel_Task_H_Defekty</bpmn:incoming>
+      <bpmn:outgoing>Flow_18_Task_H_Defekty_Task_H_Naprawa</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Naprawa" name="Naprawa defektów i nowy build">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_18_Task_H_Defekty_Task_H_Naprawa</bpmn:incoming>
+      <bpmn:outgoing>Flow_19_Task_H_Naprawa_Gw_H_Build</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Signoff" name="Protokół odbioru wizualnego (Design Sign-off)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_16_Gateway_H_Pixel_Task_H_Signoff</bpmn:incoming>
+      <bpmn:outgoing>Flow_20_Task_H_Signoff_End_H_Handoff</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_H_Handoff" name="Odbiór UI/UX zakończony, zgoda na Release QA">
+      <bpmn:incoming>Flow_20_Task_H_Signoff_End_H_Handoff</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01_Start_H_Handoff_Task_H_DevMode" sourceRef="Start_H_Handoff" targetRef="Task_H_DevMode"/>
+    <bpmn:sequenceFlow id="Flow_02_Task_H_DevMode_Task_H_Eksport" sourceRef="Task_H_DevMode" targetRef="Task_H_Eksport"/>
+    <bpmn:sequenceFlow id="Flow_03_Task_H_Eksport_Task_H_Kickoff" sourceRef="Task_H_Eksport" targetRef="Task_H_Kickoff"/>
+    <bpmn:sequenceFlow id="Flow_04_Task_H_Kickoff_Gateway_H_Stany" sourceRef="Task_H_Kickoff" targetRef="Gateway_H_Stany"/>
+    <bpmn:sequenceFlow id="Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie" name="Nie" sourceRef="Gateway_H_Stany" targetRef="Task_H_Uzupelnienie">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=stanySkrajneKompletne = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff" sourceRef="Task_H_Uzupelnienie" targetRef="Task_H_Kickoff"/>
+    <bpmn:sequenceFlow id="Flow_07_Gateway_H_Stany_Task_H_Zadania" name="Tak" sourceRef="Gateway_H_Stany" targetRef="Task_H_Zadania"/>
+    <bpmn:sequenceFlow id="Flow_08_Task_H_Zadania_Gw_H_Build" sourceRef="Task_H_Zadania" targetRef="Gw_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_09_Gw_H_Build_Ev_H_Build" sourceRef="Gw_H_Build" targetRef="Ev_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_10_Ev_H_Build_Event_H_Build" sourceRef="Ev_H_Build" targetRef="Event_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_11_Event_H_Build_Task_H_Inspekcja" sourceRef="Event_H_Build" targetRef="Task_H_Inspekcja"/>
+    <bpmn:sequenceFlow id="Flow_12_Task_H_Inspekcja_Gateway_H_Pixel" sourceRef="Task_H_Inspekcja" targetRef="Gateway_H_Pixel"/>
+    <bpmn:sequenceFlow id="Flow_13_Ev_H_Build_Timer_H_Build" sourceRef="Ev_H_Build" targetRef="Timer_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_14_Timer_H_Build_Task_H_PonBuild" sourceRef="Timer_H_Build" targetRef="Task_H_PonBuild"/>
+    <bpmn:sequenceFlow id="Flow_15_Task_H_PonBuild_Ev_H_Build" sourceRef="Task_H_PonBuild" targetRef="Gw_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_16_Gateway_H_Pixel_Task_H_Signoff" name="Tak" sourceRef="Gateway_H_Pixel" targetRef="Task_H_Signoff"/>
+    <bpmn:sequenceFlow id="Flow_17_Gateway_H_Pixel_Task_H_Defekty" name="Nie" sourceRef="Gateway_H_Pixel" targetRef="Task_H_Defekty">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=pixelPerfect = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18_Task_H_Defekty_Task_H_Naprawa" sourceRef="Task_H_Defekty" targetRef="Task_H_Naprawa"/>
+    <bpmn:sequenceFlow id="Flow_19_Task_H_Naprawa_Gw_H_Build" sourceRef="Task_H_Naprawa" targetRef="Gw_H_Build"/>
+    <bpmn:sequenceFlow id="Flow_20_Task_H_Signoff_End_H_Handoff" sourceRef="Task_H_Signoff" targetRef="End_H_Handoff"/>
+  </bpmn:process>
+  <bpmn:message id="Message_BuildGotowy" name="BuildGotowy">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=wydanieId"/>
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Process_DesignHandoff">
+      <bpmndi:BPMNShape id="Pool_Main_di" bpmnElement="Pool_Main" isHorizontal="true">
+        <dc:Bounds x="150" y="250" width="2660" height="490"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="180" y="250" width="2630" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="180" y="570" width="2630" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A0_di" bpmnElement="Pool_A0" isHorizontal="true">
+        <dc:Bounds x="1390" y="80" width="1000" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_H_Handoff_di" bpmnElement="Start_H_Handoff">
+        <dc:Bounds x="272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_DevMode_di" bpmnElement="Task_H_DevMode">
+        <dc:Bounds x="415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Eksport_di" bpmnElement="Task_H_Eksport">
+        <dc:Bounds x="615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Kickoff_di" bpmnElement="Task_H_Kickoff">
+        <dc:Bounds x="815" y="608" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_H_Stany_di" bpmnElement="Gateway_H_Stany" isMarkerVisible="true">
+        <dc:Bounds x="1065" y="630" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="684" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Uzupelnienie_di" bpmnElement="Task_H_Uzupelnienie">
+        <dc:Bounds x="815" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Zadania_di" bpmnElement="Task_H_Zadania">
+        <dc:Bounds x="1215" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_H_Build_di" bpmnElement="Gw_H_Build" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_H_Build_di" bpmnElement="Ev_H_Build">
+        <dc:Bounds x="1665" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_H_Build_di" bpmnElement="Event_H_Build">
+        <dc:Bounds x="1872" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1830" y="357" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_H_Build_di" bpmnElement="Timer_H_Build">
+        <dc:Bounds x="1872" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1830" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_PonBuild_di" bpmnElement="Task_H_PonBuild">
+        <dc:Bounds x="1615" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Inspekcja_di" bpmnElement="Task_H_Inspekcja">
+        <dc:Bounds x="2015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_H_Pixel_di" bpmnElement="Gateway_H_Pixel" isMarkerVisible="true">
+        <dc:Bounds x="2265" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2230" y="250" width="120" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Defekty_di" bpmnElement="Task_H_Defekty">
+        <dc:Bounds x="2215" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Naprawa_di" bpmnElement="Task_H_Naprawa">
+        <dc:Bounds x="2215" y="608" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Signoff_di" bpmnElement="Task_H_Signoff">
+        <dc:Bounds x="2415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_H_Handoff_di" bpmnElement="End_H_Handoff">
+        <dc:Bounds x="2672" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_Start_H_Handoff_Task_H_DevMode_di" bpmnElement="Flow_01_Start_H_Handoff_Task_H_DevMode">
+        <di:waypoint x="308" y="335"/>
+        <di:waypoint x="415" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_Task_H_DevMode_Task_H_Eksport_di" bpmnElement="Flow_02_Task_H_DevMode_Task_H_Eksport">
+        <di:waypoint x="565" y="335"/>
+        <di:waypoint x="615" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_Task_H_Eksport_Task_H_Kickoff_di" bpmnElement="Flow_03_Task_H_Eksport_Task_H_Kickoff">
+        <di:waypoint x="690" y="382"/>
+        <di:waypoint x="690" y="655"/>
+        <di:waypoint x="815" y="655"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_Task_H_Kickoff_Gateway_H_Stany_di" bpmnElement="Flow_04_Task_H_Kickoff_Gateway_H_Stany">
+        <di:waypoint x="965" y="655"/>
+        <di:waypoint x="1065" y="655"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie_di" bpmnElement="Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie">
+        <di:waypoint x="1090" y="630"/>
+        <di:waypoint x="1090" y="485"/>
+        <di:waypoint x="965" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1096" y="608" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff_di" bpmnElement="Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff">
+        <di:waypoint x="890" y="532"/>
+        <di:waypoint x="890" y="608"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_Gateway_H_Stany_Task_H_Zadania_di" bpmnElement="Flow_07_Gateway_H_Stany_Task_H_Zadania">
+        <di:waypoint x="1115" y="655"/>
+        <di:waypoint x="1290" y="655"/>
+        <di:waypoint x="1290" y="382"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1121" y="637" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_Task_H_Zadania_Gw_H_Build_di" bpmnElement="Flow_08_Task_H_Zadania_Gw_H_Build">
+        <di:waypoint x="1365" y="335"/>
+        <di:waypoint x="1465" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_Gw_H_Build_Ev_H_Build_di" bpmnElement="Flow_09_Gw_H_Build_Ev_H_Build">
+        <di:waypoint x="1515" y="335"/>
+        <di:waypoint x="1665" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Ev_H_Build_Event_H_Build_di" bpmnElement="Flow_10_Ev_H_Build_Event_H_Build">
+        <di:waypoint x="1715" y="335"/>
+        <di:waypoint x="1872" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_Event_H_Build_Task_H_Inspekcja_di" bpmnElement="Flow_11_Event_H_Build_Task_H_Inspekcja">
+        <di:waypoint x="1908" y="335"/>
+        <di:waypoint x="2015" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Task_H_Inspekcja_Gateway_H_Pixel_di" bpmnElement="Flow_12_Task_H_Inspekcja_Gateway_H_Pixel">
+        <di:waypoint x="2165" y="335"/>
+        <di:waypoint x="2265" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Ev_H_Build_Timer_H_Build_di" bpmnElement="Flow_13_Ev_H_Build_Timer_H_Build">
+        <di:waypoint x="1690" y="360"/>
+        <di:waypoint x="1690" y="413"/>
+        <di:waypoint x="1890" y="413"/>
+        <di:waypoint x="1890" y="467"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Timer_H_Build_Task_H_PonBuild_di" bpmnElement="Flow_14_Timer_H_Build_Task_H_PonBuild">
+        <di:waypoint x="1872" y="485"/>
+        <di:waypoint x="1765" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_Task_H_PonBuild_Ev_H_Build_di" bpmnElement="Flow_15_Task_H_PonBuild_Ev_H_Build">
+        <di:waypoint x="1615" y="485"/>
+        <di:waypoint x="1502" y="485"/>
+        <di:waypoint x="1502" y="348"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_Gateway_H_Pixel_Task_H_Signoff_di" bpmnElement="Flow_16_Gateway_H_Pixel_Task_H_Signoff">
+        <di:waypoint x="2315" y="335"/>
+        <di:waypoint x="2415" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2321" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_Gateway_H_Pixel_Task_H_Defekty_di" bpmnElement="Flow_17_Gateway_H_Pixel_Task_H_Defekty">
+        <di:waypoint x="2290" y="360"/>
+        <di:waypoint x="2290" y="438"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2296" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_Task_H_Defekty_Task_H_Naprawa_di" bpmnElement="Flow_18_Task_H_Defekty_Task_H_Naprawa">
+        <di:waypoint x="2290" y="532"/>
+        <di:waypoint x="2290" y="608"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_Task_H_Naprawa_Gw_H_Build_di" bpmnElement="Flow_19_Task_H_Naprawa_Gw_H_Build">
+        <di:waypoint x="2215" y="655"/>
+        <di:waypoint x="1490" y="655"/>
+        <di:waypoint x="1490" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_Task_H_Signoff_End_H_Handoff_di" bpmnElement="Flow_20_Task_H_Signoff_End_H_Handoff">
+        <di:waypoint x="2565" y="335"/>
+        <di:waypoint x="2672" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="1890" y="150"/>
+        <di:waypoint x="1890" y="317"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1898" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,450 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Process_BadaniaUX" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collab_Process_BadaniaUX">
+    <bpmn:participant id="Pool_Main" name="Hubert Jedliński – Badania UX i analiza potrzeb pacjentów (Poziom 3)" processRef="Process_BadaniaUX"/>
+    <bpmn:participant id="Pool_A0" name="Grupa badawcza (pacjenci 65+, przewlekle chorzy, lekarze POZ)"/>
+    <bpmn:participant id="Pool_A1" name="Konsultant medyczny i Inspektor Ochrony Danych (RODO)"/>
+    <bpmn:participant id="Pool_A2" name="Product Backlog (Kacper)"/>
+    <bpmn:messageFlow id="MF_1" name="Zaproszenie i zgody RODO" sourceRef="Task_H_Rekrutacja" targetRef="Pool_A0"/>
+    <bpmn:messageFlow id="MF_2" name="Udział w wywiadach, feedback" sourceRef="Pool_A0" targetRef="Task_H_PrzeprowadzenieWywiadow"/>
+    <bpmn:messageFlow id="MF_3" name="Ścieżka PJM do audytu" sourceRef="Task_H_WyslanieDoWalidacji" targetRef="Pool_A1"/>
+    <bpmn:messageFlow id="MF_4" name="Opinia medyczna i RODO" sourceRef="Pool_A1" targetRef="Event_H_CatchOpinia"/>
+    <bpmn:messageFlow id="MF_5" name="Rejestr User Stories" sourceRef="Task_H_EksportUserStories" targetRef="Pool_A2"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_BadaniaUX" name="Badania UX i analiza potrzeb pacjentów (Poziom 3)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="UX Researcher / Projektant UX (Hubert)">
+        <bpmn:flowNodeRef>Start_H_Badania</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Cele</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Scenariusz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Rekrutacja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_PrzeprowadzenieWywiadow</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Synteza</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_H_PainPoints</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Poglebienie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Persony</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_PJM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_WyslanieDoWalidacji</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_H_Opinia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_H_CatchOpinia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_H_Opinia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Ponaglenie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_H_Triaz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_Korekta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_UserStories</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_H_EksportUserStories</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_H_Badania</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_M_Ev_H_Opinia</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_H_Badania" name="Zgłoszenie zapotrzebowania na moduł e-Wizyt">
+      <bpmn:outgoing>Flow_01_Start_H_Badania_Task_H_Cele</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_H_Cele" name="Zdefiniowanie celów badawczych i pytań kluczowych">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01_Start_H_Badania_Task_H_Cele</bpmn:incoming>
+      <bpmn:outgoing>Flow_02_Task_H_Cele_Task_H_Scenariusz</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Scenariusz" name="Scenariusz wywiadów IDI i ankieta rekrutacyjna">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02_Task_H_Cele_Task_H_Scenariusz</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_H_Rekrutacja" name="Zaproszenia dla pacjentów i lekarzy POZ, zgody RODO">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="ux-recruitment" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja</bpmn:incoming>
+      <bpmn:outgoing>Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Task_H_PrzeprowadzenieWywiadow" name="Wywiady IDI i testy percepcji teleporad">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow</bpmn:incoming>
+      <bpmn:incoming>Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow</bpmn:incoming>
+      <bpmn:outgoing>Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Synteza" name="Synteza danych i matryca potrzeb (Affinity Diagram)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza</bpmn:incoming>
+      <bpmn:outgoing>Flow_06_Task_H_Synteza_Gateway_H_PainPoints</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_H_PainPoints" name="Czy bariery (Pain Points) są jednoznaczne?" default="Flow_07_Gateway_H_PainPoints_Task_H_Persony">
+      <bpmn:incoming>Flow_06_Task_H_Synteza_Gateway_H_PainPoints</bpmn:incoming>
+      <bpmn:outgoing>Flow_07_Gateway_H_PainPoints_Task_H_Persony</bpmn:outgoing>
+      <bpmn:outgoing>Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_H_Poglebienie" name="Pogłębienie próby: ankieta online dla seniorów">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_Persony" name="Persony: Senior Janusz, Aktywna Anna, Lekarz POZ">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07_Gateway_H_PainPoints_Task_H_Persony</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_Task_H_Persony_Task_H_PJM</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_PJM" name="Mapa podróży pacjenta (Patient Journey Map)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_10_Task_H_Persony_Task_H_PJM</bpmn:incoming>
+      <bpmn:incoming>Flow_20_Task_H_Korekta_Task_H_PJM</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_H_WyslanieDoWalidacji" name="Wysłanie ścieżki do weryfikacji medycznej i RODO">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="ux-medical-review" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Ev_H_Opinia">
+      <bpmn:incoming>Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia</bpmn:incoming>
+      <bpmn:outgoing>Flow_13_Ev_H_Opinia_Event_H_CatchOpinia</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15_Ev_H_Opinia_Timer_H_Opinia</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_H_CatchOpinia" name="Otrzymano opinię medyczno-prawną">
+      <bpmn:incoming>Flow_13_Ev_H_Opinia_Event_H_CatchOpinia</bpmn:incoming>
+      <bpmn:outgoing>Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Event_H_CatchOpinia_def" messageRef="Message_OpiniaMedyczna"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Timer_H_Opinia" name="Brak opinii przez 5 dni">
+      <bpmn:incoming>Flow_15_Ev_H_Opinia_Timer_H_Opinia</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Timer_H_Opinia_Task_H_Ponaglenie</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Timer_H_Opinia_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P5D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_H_Ponaglenie" name="Ponaglenie konsultanta">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_16_Timer_H_Opinia_Task_H_Ponaglenie</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_Task_H_Ponaglenie_Ev_H_Opinia</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_H_Triaz" name="Czy ścieżka spełnia wymagania triażu i RODO?" default="Flow_18_Gateway_H_Triaz_Task_H_UserStories">
+      <bpmn:incoming>Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz</bpmn:incoming>
+      <bpmn:outgoing>Flow_18_Gateway_H_Triaz_Task_H_UserStories</bpmn:outgoing>
+      <bpmn:outgoing>Flow_19_Gateway_H_Triaz_Task_H_Korekta</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_H_Korekta" name="Korekta wywiadu objawowego (ostrzeżenia 112)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_19_Gateway_H_Triaz_Task_H_Korekta</bpmn:incoming>
+      <bpmn:outgoing>Flow_20_Task_H_Korekta_Task_H_PJM</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_H_UserStories" name="Wymagania UX i User Stories (Gherkin)">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_18_Gateway_H_Triaz_Task_H_UserStories</bpmn:incoming>
+      <bpmn:outgoing>Flow_21_Task_H_UserStories_Task_H_EksportUserStories</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_H_EksportUserStories" name="Przekazanie User Stories do Product Backlogu">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="backlog-export" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_21_Task_H_UserStories_Task_H_EksportUserStories</bpmn:incoming>
+      <bpmn:outgoing>Flow_22_Task_H_EksportUserStories_End_H_Badania</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_H_Badania" name="Specyfikacja badawcza UX zatwierdzona">
+      <bpmn:incoming>Flow_22_Task_H_EksportUserStories_End_H_Badania</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_M_Ev_H_Opinia">
+      <bpmn:incoming>Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia</bpmn:incoming>
+      <bpmn:incoming>Flow_17_Task_H_Ponaglenie_Ev_H_Opinia</bpmn:incoming>
+      <bpmn:outgoing>Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_01_Start_H_Badania_Task_H_Cele" sourceRef="Start_H_Badania" targetRef="Task_H_Cele"/>
+    <bpmn:sequenceFlow id="Flow_02_Task_H_Cele_Task_H_Scenariusz" sourceRef="Task_H_Cele" targetRef="Task_H_Scenariusz"/>
+    <bpmn:sequenceFlow id="Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja" sourceRef="Task_H_Scenariusz" targetRef="Task_H_Rekrutacja"/>
+    <bpmn:sequenceFlow id="Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow" sourceRef="Task_H_Rekrutacja" targetRef="Task_H_PrzeprowadzenieWywiadow"/>
+    <bpmn:sequenceFlow id="Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza" sourceRef="Task_H_PrzeprowadzenieWywiadow" targetRef="Task_H_Synteza"/>
+    <bpmn:sequenceFlow id="Flow_06_Task_H_Synteza_Gateway_H_PainPoints" sourceRef="Task_H_Synteza" targetRef="Gateway_H_PainPoints"/>
+    <bpmn:sequenceFlow id="Flow_07_Gateway_H_PainPoints_Task_H_Persony" name="Tak" sourceRef="Gateway_H_PainPoints" targetRef="Task_H_Persony"/>
+    <bpmn:sequenceFlow id="Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie" name="Nie" sourceRef="Gateway_H_PainPoints" targetRef="Task_H_Poglebienie">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=barieryJednoznaczne = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow" sourceRef="Task_H_Poglebienie" targetRef="Task_H_PrzeprowadzenieWywiadow"/>
+    <bpmn:sequenceFlow id="Flow_10_Task_H_Persony_Task_H_PJM" sourceRef="Task_H_Persony" targetRef="Task_H_PJM"/>
+    <bpmn:sequenceFlow id="Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji" sourceRef="Task_H_PJM" targetRef="Task_H_WyslanieDoWalidacji"/>
+    <bpmn:sequenceFlow id="Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia" sourceRef="Task_H_WyslanieDoWalidacji" targetRef="Gw_M_Ev_H_Opinia"/>
+    <bpmn:sequenceFlow id="Flow_13_Ev_H_Opinia_Event_H_CatchOpinia" sourceRef="Ev_H_Opinia" targetRef="Event_H_CatchOpinia"/>
+    <bpmn:sequenceFlow id="Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz" sourceRef="Event_H_CatchOpinia" targetRef="Gateway_H_Triaz"/>
+    <bpmn:sequenceFlow id="Flow_15_Ev_H_Opinia_Timer_H_Opinia" sourceRef="Ev_H_Opinia" targetRef="Timer_H_Opinia"/>
+    <bpmn:sequenceFlow id="Flow_16_Timer_H_Opinia_Task_H_Ponaglenie" sourceRef="Timer_H_Opinia" targetRef="Task_H_Ponaglenie"/>
+    <bpmn:sequenceFlow id="Flow_17_Task_H_Ponaglenie_Ev_H_Opinia" sourceRef="Task_H_Ponaglenie" targetRef="Gw_M_Ev_H_Opinia"/>
+    <bpmn:sequenceFlow id="Flow_18_Gateway_H_Triaz_Task_H_UserStories" name="Tak" sourceRef="Gateway_H_Triaz" targetRef="Task_H_UserStories"/>
+    <bpmn:sequenceFlow id="Flow_19_Gateway_H_Triaz_Task_H_Korekta" name="Nie" sourceRef="Gateway_H_Triaz" targetRef="Task_H_Korekta">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=triazZgodny = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_20_Task_H_Korekta_Task_H_PJM" sourceRef="Task_H_Korekta" targetRef="Task_H_PJM"/>
+    <bpmn:sequenceFlow id="Flow_21_Task_H_UserStories_Task_H_EksportUserStories" sourceRef="Task_H_UserStories" targetRef="Task_H_EksportUserStories"/>
+    <bpmn:sequenceFlow id="Flow_22_Task_H_EksportUserStories_End_H_Badania" sourceRef="Task_H_EksportUserStories" targetRef="End_H_Badania"/>
+    <bpmn:sequenceFlow id="Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia" sourceRef="Gw_M_Ev_H_Opinia" targetRef="Ev_H_Opinia"/>
+  </bpmn:process>
+  <bpmn:message id="Message_OpiniaMedyczna" name="OpiniaMedyczna">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=wydanieId"/>
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Process_BadaniaUX">
+      <bpmndi:BPMNShape id="Pool_Main_di" bpmnElement="Pool_Main" isHorizontal="true">
+        <dc:Bounds x="150" y="250" width="3260" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="180" y="250" width="3230" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A0_di" bpmnElement="Pool_A0" isHorizontal="true">
+        <dc:Bounds x="590" y="80" width="1000" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A1_di" bpmnElement="Pool_A1" isHorizontal="true">
+        <dc:Bounds x="1790" y="80" width="1000" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A2_di" bpmnElement="Pool_A2" isHorizontal="true">
+        <dc:Bounds x="2850" y="80" width="540" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_H_Badania_di" bpmnElement="Start_H_Badania">
+        <dc:Bounds x="272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Cele_di" bpmnElement="Task_H_Cele">
+        <dc:Bounds x="415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Scenariusz_di" bpmnElement="Task_H_Scenariusz">
+        <dc:Bounds x="615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Rekrutacja_di" bpmnElement="Task_H_Rekrutacja">
+        <dc:Bounds x="815" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_PrzeprowadzenieWywiadow_di" bpmnElement="Task_H_PrzeprowadzenieWywiadow">
+        <dc:Bounds x="1015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Synteza_di" bpmnElement="Task_H_Synteza">
+        <dc:Bounds x="1215" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_H_PainPoints_di" bpmnElement="Gateway_H_PainPoints" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430" y="250" width="120" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Poglebienie_di" bpmnElement="Task_H_Poglebienie">
+        <dc:Bounds x="1215" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Persony_di" bpmnElement="Task_H_Persony">
+        <dc:Bounds x="1615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_PJM_di" bpmnElement="Task_H_PJM">
+        <dc:Bounds x="1815" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_WyslanieDoWalidacji_di" bpmnElement="Task_H_WyslanieDoWalidacji">
+        <dc:Bounds x="2015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_H_Opinia_di" bpmnElement="Ev_H_Opinia">
+        <dc:Bounds x="2285" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_H_CatchOpinia_di" bpmnElement="Event_H_CatchOpinia">
+        <dc:Bounds x="2472" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="357" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_H_Opinia_di" bpmnElement="Timer_H_Opinia">
+        <dc:Bounds x="2472" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Ponaglenie_di" bpmnElement="Task_H_Ponaglenie">
+        <dc:Bounds x="2215" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_H_Triaz_di" bpmnElement="Gateway_H_Triaz" isMarkerVisible="true">
+        <dc:Bounds x="2665" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="250" width="120" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_Korekta_di" bpmnElement="Task_H_Korekta">
+        <dc:Bounds x="1815" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_UserStories_di" bpmnElement="Task_H_UserStories">
+        <dc:Bounds x="2815" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_H_EksportUserStories_di" bpmnElement="Task_H_EksportUserStories">
+        <dc:Bounds x="3015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_H_Badania_di" bpmnElement="End_H_Badania">
+        <dc:Bounds x="3272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3230" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_M_Ev_H_Opinia_di" bpmnElement="Gw_M_Ev_H_Opinia" isMarkerVisible="true">
+        <dc:Bounds x="2205" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_Start_H_Badania_Task_H_Cele_di" bpmnElement="Flow_01_Start_H_Badania_Task_H_Cele">
+        <di:waypoint x="308" y="335"/>
+        <di:waypoint x="415" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_Task_H_Cele_Task_H_Scenariusz_di" bpmnElement="Flow_02_Task_H_Cele_Task_H_Scenariusz">
+        <di:waypoint x="565" y="335"/>
+        <di:waypoint x="615" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja_di" bpmnElement="Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja">
+        <di:waypoint x="765" y="335"/>
+        <di:waypoint x="815" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow_di" bpmnElement="Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow">
+        <di:waypoint x="965" y="335"/>
+        <di:waypoint x="1015" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza_di" bpmnElement="Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza">
+        <di:waypoint x="1165" y="335"/>
+        <di:waypoint x="1215" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_Task_H_Synteza_Gateway_H_PainPoints_di" bpmnElement="Flow_06_Task_H_Synteza_Gateway_H_PainPoints">
+        <di:waypoint x="1365" y="335"/>
+        <di:waypoint x="1465" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_Gateway_H_PainPoints_Task_H_Persony_di" bpmnElement="Flow_07_Gateway_H_PainPoints_Task_H_Persony">
+        <di:waypoint x="1515" y="335"/>
+        <di:waypoint x="1615" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1521" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie_di" bpmnElement="Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie">
+        <di:waypoint x="1490" y="360"/>
+        <di:waypoint x="1490" y="485"/>
+        <di:waypoint x="1365" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow_di" bpmnElement="Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow">
+        <di:waypoint x="1215" y="485"/>
+        <di:waypoint x="1090" y="485"/>
+        <di:waypoint x="1090" y="382"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Task_H_Persony_Task_H_PJM_di" bpmnElement="Flow_10_Task_H_Persony_Task_H_PJM">
+        <di:waypoint x="1765" y="335"/>
+        <di:waypoint x="1815" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji_di" bpmnElement="Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji">
+        <di:waypoint x="1965" y="335"/>
+        <di:waypoint x="2015" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia_di" bpmnElement="Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia">
+        <di:waypoint x="2165" y="335"/>
+        <di:waypoint x="2205" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Ev_H_Opinia_Event_H_CatchOpinia_di" bpmnElement="Flow_13_Ev_H_Opinia_Event_H_CatchOpinia">
+        <di:waypoint x="2335" y="335"/>
+        <di:waypoint x="2472" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz_di" bpmnElement="Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz">
+        <di:waypoint x="2508" y="335"/>
+        <di:waypoint x="2665" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_Ev_H_Opinia_Timer_H_Opinia_di" bpmnElement="Flow_15_Ev_H_Opinia_Timer_H_Opinia">
+        <di:waypoint x="2310" y="360"/>
+        <di:waypoint x="2310" y="413"/>
+        <di:waypoint x="2490" y="413"/>
+        <di:waypoint x="2490" y="467"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_Timer_H_Opinia_Task_H_Ponaglenie_di" bpmnElement="Flow_16_Timer_H_Opinia_Task_H_Ponaglenie">
+        <di:waypoint x="2472" y="485"/>
+        <di:waypoint x="2365" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_Task_H_Ponaglenie_Ev_H_Opinia_di" bpmnElement="Flow_17_Task_H_Ponaglenie_Ev_H_Opinia">
+        <di:waypoint x="2230" y="438"/>
+        <di:waypoint x="2230" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_Gateway_H_Triaz_Task_H_UserStories_di" bpmnElement="Flow_18_Gateway_H_Triaz_Task_H_UserStories">
+        <di:waypoint x="2715" y="335"/>
+        <di:waypoint x="2815" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2721" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_Gateway_H_Triaz_Task_H_Korekta_di" bpmnElement="Flow_19_Gateway_H_Triaz_Task_H_Korekta">
+        <di:waypoint x="2690" y="360"/>
+        <di:waypoint x="2690" y="551"/>
+        <di:waypoint x="2090" y="551"/>
+        <di:waypoint x="2090" y="485"/>
+        <di:waypoint x="1965" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2696" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_Task_H_Korekta_Task_H_PJM_di" bpmnElement="Flow_20_Task_H_Korekta_Task_H_PJM">
+        <di:waypoint x="1890" y="438"/>
+        <di:waypoint x="1890" y="382"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_Task_H_UserStories_Task_H_EksportUserStories_di" bpmnElement="Flow_21_Task_H_UserStories_Task_H_EksportUserStories">
+        <di:waypoint x="2965" y="335"/>
+        <di:waypoint x="3015" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_Task_H_EksportUserStories_End_H_Badania_di" bpmnElement="Flow_22_Task_H_EksportUserStories_End_H_Badania">
+        <di:waypoint x="3165" y="335"/>
+        <di:waypoint x="3272" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia_di" bpmnElement="Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia">
+        <di:waypoint x="2255" y="335"/>
+        <di:waypoint x="2285" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="890" y="288"/>
+        <di:waypoint x="890" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="898" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <di:waypoint x="1090" y="150"/>
+        <di:waypoint x="1090" y="288"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1098" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <di:waypoint x="2090" y="288"/>
+        <di:waypoint x="2090" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2098" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_4_di" bpmnElement="MF_4">
+        <di:waypoint x="2490" y="150"/>
+        <di:waypoint x="2490" y="317"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2498" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_5_di" bpmnElement="MF_5">
+        <di:waypoint x="3090" y="288"/>
+        <di:waypoint x="3090" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3098" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

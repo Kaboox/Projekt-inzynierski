@@ -1,0 +1,660 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Process_Hotfix" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collab_Process_Hotfix">
+    <bpmn:participant id="Pool_Main" name="Procedura wydania awaryjnego – Hotfix Pipeline (Poziom 3)" processRef="Process_Hotfix"/>
+    <bpmn:participant id="Pool_A0" name="Telemetria (Crashlytics)"/>
+    <bpmn:participant id="Pool_A1" name="Sklepy z aplikacjami (tryb przyspieszony)"/>
+    <bpmn:messageFlow id="MF_1" name="Alert o spadku stabilności" sourceRef="Pool_A0" targetRef="Start_Alert"/>
+    <bpmn:messageFlow id="MF_2" name="Hotfix do recenzji" sourceRef="Task_Zgloszenie" targetRef="Pool_A1"/>
+    <bpmn:messageFlow id="MF_3" name="Decyzja sklepu" sourceRef="Pool_A1" targetRef="Msg_Sklep"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Hotfix" name="Wydanie awaryjne – Hotfix Pipeline (Poziom 3)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="Release Operations (Marek)">
+        <bpmn:flowNodeRef>Start_Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Triage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Krytyczna</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Backlog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Backlog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Halt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Dane</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IOD</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_DaneScal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PostMortem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Smoke</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Smoke</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Zgloszenie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Sklep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Msg_Sklep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tim_Sklep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Wsparcie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Sklep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Wznow</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tim_Obs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Stab</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Halt2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_M_Ev_Sklep</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="Mobile Developer i potok CI/CD (Kacper)">
+        <bpmn:flowNodeRef>Task_Branch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Fix</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CI</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_CI</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Alert" name="Otrzymano alert o awarii krytycznej">
+      <bpmn:outgoing>Flow_01_Start_Alert_Task_Triage</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_Alert_def" messageRef="Message_AlertStabilnosci"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Triage" name="Triage: wpływ na pacjentów, wizyty i dane medyczne">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01_Start_Alert_Task_Triage</bpmn:incoming>
+      <bpmn:outgoing>Flow_02_Task_Triage_Gw_Krytyczna</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Krytyczna" name="Czy awaria wymaga hotfixa?" default="Flow_03_Gw_Krytyczna_Task_Halt">
+      <bpmn:incoming>Flow_02_Task_Triage_Gw_Krytyczna</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_Gw_Krytyczna_Task_Halt</bpmn:outgoing>
+      <bpmn:outgoing>Flow_04_Gw_Krytyczna_Task_Backlog</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Backlog" name="Rejestracja błędu w backlogu zwykłego sprintu">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_04_Gw_Krytyczna_Task_Backlog</bpmn:incoming>
+      <bpmn:outgoing>Flow_05_Task_Backlog_End_Backlog</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Backlog" name="Błąd przekazany do zwykłego sprintu">
+      <bpmn:incoming>Flow_05_Task_Backlog_End_Backlog</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Halt" name="Potwierdzenie wstrzymania wdrażania (Halt Rollout)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-halt-rollout" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03_Gw_Krytyczna_Task_Halt</bpmn:incoming>
+      <bpmn:outgoing>Flow_06_Task_Halt_Gw_Split</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Gw_Split">
+      <bpmn:incoming>Flow_06_Task_Halt_Gw_Split</bpmn:incoming>
+      <bpmn:outgoing>Flow_07_Gw_Split_Gw_Dane</bpmn:outgoing>
+      <bpmn:outgoing>Flow_08_Gw_Split_Task_Branch</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Gw_Dane" name="Czy naruszono dane osobowe?" default="Flow_11_Gw_Dane_Gw_DaneScal">
+      <bpmn:incoming>Flow_07_Gw_Split_Gw_Dane</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_Gw_Dane_Task_IOD</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11_Gw_Dane_Gw_DaneScal</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_IOD" name="Ocena naruszenia z IOD i zgłoszenie do UODO (do 72 h)">
+      <bpmn:documentation>Art. 33 RODO: zgłoszenie bez zbędnej zwłoki, w miarę możliwości nie później niż 72 godziny po stwierdzeniu naruszenia.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_09_Gw_Dane_Task_IOD</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_Task_IOD_Gw_DaneScal</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_DaneScal">
+      <bpmn:incoming>Flow_10_Task_IOD_Gw_DaneScal</bpmn:incoming>
+      <bpmn:incoming>Flow_11_Gw_Dane_Gw_DaneScal</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_Gw_DaneScal_Gw_Join</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:parallelGateway id="Gw_Join">
+      <bpmn:incoming>Flow_12_Gw_DaneScal_Gw_Join</bpmn:incoming>
+      <bpmn:incoming>Flow_34_Task_Merge_Gw_Join</bpmn:incoming>
+      <bpmn:outgoing>Flow_35_Gw_Join_Task_PostMortem</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_PostMortem" name="Raport poawaryjny (post-mortem) i działania zapobiegawcze">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_35_Gw_Join_Task_PostMortem</bpmn:incoming>
+      <bpmn:outgoing>Flow_36_Task_PostMortem_End_OK</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_OK" name="Stabilność przywrócona, hotfix wdrożony">
+      <bpmn:incoming>Flow_36_Task_PostMortem_End_OK</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Branch" name="Utworzenie gałęzi hotfix z tagu produkcyjnego">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="git-hotfix-branch" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_08_Gw_Split_Task_Branch</bpmn:incoming>
+      <bpmn:outgoing>Flow_13_Task_Branch_Task_Fix</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Fix" name="Minimalna poprawka i test odtwarzający błąd">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_13_Task_Branch_Task_Fix</bpmn:incoming>
+      <bpmn:incoming>Flow_17_Gw_CI_Task_Fix</bpmn:incoming>
+      <bpmn:incoming>Flow_20_Gw_Smoke_Task_Fix</bpmn:incoming>
+      <bpmn:incoming>Flow_28_Gw_Sklep_Task_Fix</bpmn:incoming>
+      <bpmn:incoming>Flow_32_Task_Halt2_Task_Fix</bpmn:incoming>
+      <bpmn:outgoing>Flow_14_Task_Fix_Task_CI</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_CI" name="Skrócony potok CI: testy, SAST, podpisanie paczki">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="ci-hotfix" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14_Task_Fix_Task_CI</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Task_CI_Gw_CI</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_CI" name="Czy bramki jakości i bezpieczeństwa zaliczone?" default="Flow_16_Gw_CI_Task_Smoke">
+      <bpmn:incoming>Flow_15_Task_CI_Gw_CI</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Gw_CI_Task_Smoke</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17_Gw_CI_Task_Fix</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Smoke" name="Smoke test hotfixa na urządzeniach">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_16_Gw_CI_Task_Smoke</bpmn:incoming>
+      <bpmn:outgoing>Flow_18_Task_Smoke_Gw_Smoke</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Smoke" name="Czy smoke test zaliczony?" default="Flow_19_Gw_Smoke_Task_Zgloszenie">
+      <bpmn:incoming>Flow_18_Task_Smoke_Gw_Smoke</bpmn:incoming>
+      <bpmn:outgoing>Flow_19_Gw_Smoke_Task_Zgloszenie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20_Gw_Smoke_Task_Fix</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_Zgloszenie" name="Zgłoszenie do recenzji w trybie przyspieszonym">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-expedited-review" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_19_Gw_Smoke_Task_Zgloszenie</bpmn:incoming>
+      <bpmn:outgoing>Flow_21_Task_Zgloszenie_Ev_Sklep</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Ev_Sklep">
+      <bpmn:incoming>Flow_37_Gw_M_Ev_Sklep_Ev_Sklep</bpmn:incoming>
+      <bpmn:outgoing>Flow_22_Ev_Sklep_Msg_Sklep</bpmn:outgoing>
+      <bpmn:outgoing>Flow_24_Ev_Sklep_Tim_Sklep</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Msg_Sklep" name="Otrzymano decyzję sklepu">
+      <bpmn:incoming>Flow_22_Ev_Sklep_Msg_Sklep</bpmn:incoming>
+      <bpmn:outgoing>Flow_23_Msg_Sklep_Gw_Sklep</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Msg_Sklep_def" messageRef="Message_DecyzjaSklepuHotfix"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Tim_Sklep" name="Brak decyzji przez 24 h">
+      <bpmn:incoming>Flow_24_Ev_Sklep_Tim_Sklep</bpmn:incoming>
+      <bpmn:outgoing>Flow_25_Tim_Sklep_Task_Wsparcie</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Tim_Sklep_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_Wsparcie" name="Kontakt ze wsparciem sklepu">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_25_Tim_Sklep_Task_Wsparcie</bpmn:incoming>
+      <bpmn:outgoing>Flow_26_Task_Wsparcie_Ev_Sklep</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Sklep" name="Czy hotfix zaakceptowano?" default="Flow_27_Gw_Sklep_Task_Wznow">
+      <bpmn:incoming>Flow_23_Msg_Sklep_Gw_Sklep</bpmn:incoming>
+      <bpmn:outgoing>Flow_27_Gw_Sklep_Task_Wznow</bpmn:outgoing>
+      <bpmn:outgoing>Flow_28_Gw_Sklep_Task_Fix</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Wznow" name="Wznowienie stopniowego wdrażania">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-resume-rollout" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_27_Gw_Sklep_Task_Wznow</bpmn:incoming>
+      <bpmn:outgoing>Flow_29_Task_Wznow_Tim_Obs</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Tim_Obs" name="Okno obserwacji 24 h">
+      <bpmn:incoming>Flow_29_Task_Wznow_Tim_Obs</bpmn:incoming>
+      <bpmn:outgoing>Flow_30_Tim_Obs_Gw_Stab</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Tim_Obs_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_Stab" name="Czy Crash-Free Users ≥ 99%?" default="Flow_33_Gw_Stab_Task_Merge">
+      <bpmn:incoming>Flow_30_Tim_Obs_Gw_Stab</bpmn:incoming>
+      <bpmn:outgoing>Flow_31_Gw_Stab_Task_Halt2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_33_Gw_Stab_Task_Merge</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Halt2" name="Ponowne wstrzymanie wdrażania (Halt Rollout)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-halt-rollout" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_31_Gw_Stab_Task_Halt2</bpmn:incoming>
+      <bpmn:outgoing>Flow_32_Task_Halt2_Task_Fix</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Merge" name="Scalenie hotfixa do gałęzi głównej">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_33_Gw_Stab_Task_Merge</bpmn:incoming>
+      <bpmn:outgoing>Flow_34_Task_Merge_Gw_Join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_M_Ev_Sklep">
+      <bpmn:incoming>Flow_21_Task_Zgloszenie_Ev_Sklep</bpmn:incoming>
+      <bpmn:incoming>Flow_26_Task_Wsparcie_Ev_Sklep</bpmn:incoming>
+      <bpmn:outgoing>Flow_37_Gw_M_Ev_Sklep_Ev_Sklep</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_01_Start_Alert_Task_Triage" sourceRef="Start_Alert" targetRef="Task_Triage"/>
+    <bpmn:sequenceFlow id="Flow_02_Task_Triage_Gw_Krytyczna" sourceRef="Task_Triage" targetRef="Gw_Krytyczna"/>
+    <bpmn:sequenceFlow id="Flow_03_Gw_Krytyczna_Task_Halt" name="Tak" sourceRef="Gw_Krytyczna" targetRef="Task_Halt"/>
+    <bpmn:sequenceFlow id="Flow_04_Gw_Krytyczna_Task_Backlog" name="Nie" sourceRef="Gw_Krytyczna" targetRef="Task_Backlog">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=wymagaHotfixa = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_05_Task_Backlog_End_Backlog" sourceRef="Task_Backlog" targetRef="End_Backlog"/>
+    <bpmn:sequenceFlow id="Flow_06_Task_Halt_Gw_Split" sourceRef="Task_Halt" targetRef="Gw_Split"/>
+    <bpmn:sequenceFlow id="Flow_07_Gw_Split_Gw_Dane" sourceRef="Gw_Split" targetRef="Gw_Dane"/>
+    <bpmn:sequenceFlow id="Flow_08_Gw_Split_Task_Branch" sourceRef="Gw_Split" targetRef="Task_Branch"/>
+    <bpmn:sequenceFlow id="Flow_09_Gw_Dane_Task_IOD" name="Tak" sourceRef="Gw_Dane" targetRef="Task_IOD">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=naruszenieDanych = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_10_Task_IOD_Gw_DaneScal" sourceRef="Task_IOD" targetRef="Gw_DaneScal"/>
+    <bpmn:sequenceFlow id="Flow_11_Gw_Dane_Gw_DaneScal" name="Nie" sourceRef="Gw_Dane" targetRef="Gw_DaneScal"/>
+    <bpmn:sequenceFlow id="Flow_12_Gw_DaneScal_Gw_Join" sourceRef="Gw_DaneScal" targetRef="Gw_Join"/>
+    <bpmn:sequenceFlow id="Flow_13_Task_Branch_Task_Fix" sourceRef="Task_Branch" targetRef="Task_Fix"/>
+    <bpmn:sequenceFlow id="Flow_14_Task_Fix_Task_CI" sourceRef="Task_Fix" targetRef="Task_CI"/>
+    <bpmn:sequenceFlow id="Flow_15_Task_CI_Gw_CI" sourceRef="Task_CI" targetRef="Gw_CI"/>
+    <bpmn:sequenceFlow id="Flow_16_Gw_CI_Task_Smoke" name="Tak" sourceRef="Gw_CI" targetRef="Task_Smoke"/>
+    <bpmn:sequenceFlow id="Flow_17_Gw_CI_Task_Fix" name="Nie" sourceRef="Gw_CI" targetRef="Task_Fix">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=bramkiZaliczone = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18_Task_Smoke_Gw_Smoke" sourceRef="Task_Smoke" targetRef="Gw_Smoke"/>
+    <bpmn:sequenceFlow id="Flow_19_Gw_Smoke_Task_Zgloszenie" name="Tak" sourceRef="Gw_Smoke" targetRef="Task_Zgloszenie"/>
+    <bpmn:sequenceFlow id="Flow_20_Gw_Smoke_Task_Fix" name="Nie" sourceRef="Gw_Smoke" targetRef="Task_Fix">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=smokeZaliczony = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_21_Task_Zgloszenie_Ev_Sklep" sourceRef="Task_Zgloszenie" targetRef="Gw_M_Ev_Sklep"/>
+    <bpmn:sequenceFlow id="Flow_22_Ev_Sklep_Msg_Sklep" sourceRef="Ev_Sklep" targetRef="Msg_Sklep"/>
+    <bpmn:sequenceFlow id="Flow_23_Msg_Sklep_Gw_Sklep" sourceRef="Msg_Sklep" targetRef="Gw_Sklep"/>
+    <bpmn:sequenceFlow id="Flow_24_Ev_Sklep_Tim_Sklep" sourceRef="Ev_Sklep" targetRef="Tim_Sklep"/>
+    <bpmn:sequenceFlow id="Flow_25_Tim_Sklep_Task_Wsparcie" sourceRef="Tim_Sklep" targetRef="Task_Wsparcie"/>
+    <bpmn:sequenceFlow id="Flow_26_Task_Wsparcie_Ev_Sklep" sourceRef="Task_Wsparcie" targetRef="Gw_M_Ev_Sklep"/>
+    <bpmn:sequenceFlow id="Flow_27_Gw_Sklep_Task_Wznow" name="Tak" sourceRef="Gw_Sklep" targetRef="Task_Wznow"/>
+    <bpmn:sequenceFlow id="Flow_28_Gw_Sklep_Task_Fix" name="Nie" sourceRef="Gw_Sklep" targetRef="Task_Fix">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=hotfixZaakceptowany = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_29_Task_Wznow_Tim_Obs" sourceRef="Task_Wznow" targetRef="Tim_Obs"/>
+    <bpmn:sequenceFlow id="Flow_30_Tim_Obs_Gw_Stab" sourceRef="Tim_Obs" targetRef="Gw_Stab"/>
+    <bpmn:sequenceFlow id="Flow_31_Gw_Stab_Task_Halt2" name="Nie" sourceRef="Gw_Stab" targetRef="Task_Halt2">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=crashFreeUsers &lt; 99</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_32_Task_Halt2_Task_Fix" sourceRef="Task_Halt2" targetRef="Task_Fix"/>
+    <bpmn:sequenceFlow id="Flow_33_Gw_Stab_Task_Merge" name="Tak" sourceRef="Gw_Stab" targetRef="Task_Merge"/>
+    <bpmn:sequenceFlow id="Flow_34_Task_Merge_Gw_Join" sourceRef="Task_Merge" targetRef="Gw_Join"/>
+    <bpmn:sequenceFlow id="Flow_35_Gw_Join_Task_PostMortem" sourceRef="Gw_Join" targetRef="Task_PostMortem"/>
+    <bpmn:sequenceFlow id="Flow_36_Task_PostMortem_End_OK" sourceRef="Task_PostMortem" targetRef="End_OK"/>
+    <bpmn:sequenceFlow id="Flow_37_Gw_M_Ev_Sklep_Ev_Sklep" sourceRef="Gw_M_Ev_Sklep" targetRef="Ev_Sklep"/>
+  </bpmn:process>
+  <bpmn:message id="Message_AlertStabilnosci" name="AlertStabilnosci"/>
+  <bpmn:message id="Message_DecyzjaSklepuHotfix" name="DecyzjaSklepuHotfix">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=wydanieId"/>
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Process_Hotfix">
+      <bpmndi:BPMNShape id="Pool_Main_di" bpmnElement="Pool_Main" isHorizontal="true">
+        <dc:Bounds x="150" y="250" width="3660" height="640"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="180" y="250" width="3630" height="470"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="180" y="720" width="3630" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A0_di" bpmnElement="Pool_A0" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="600" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A1_di" bpmnElement="Pool_A1" isHorizontal="true">
+        <dc:Bounds x="1990" y="80" width="1400" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Alert_di" bpmnElement="Start_Alert">
+        <dc:Bounds x="272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Triage_di" bpmnElement="Task_Triage">
+        <dc:Bounds x="415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Krytyczna_di" bpmnElement="Gw_Krytyczna" isMarkerVisible="true">
+        <dc:Bounds x="665" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="630" y="278" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Backlog_di" bpmnElement="Task_Backlog">
+        <dc:Bounds x="615" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Backlog_di" bpmnElement="End_Backlog">
+        <dc:Bounds x="872" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="507" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Halt_di" bpmnElement="Task_Halt">
+        <dc:Bounds x="815" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Split_di" bpmnElement="Gw_Split">
+        <dc:Bounds x="1065" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Dane_di" bpmnElement="Gw_Dane" isMarkerVisible="true">
+        <dc:Bounds x="1265" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="278" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IOD_di" bpmnElement="Task_IOD">
+        <dc:Bounds x="1415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_DaneScal_di" bpmnElement="Gw_DaneScal" isMarkerVisible="true">
+        <dc:Bounds x="1665" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Join_di" bpmnElement="Gw_Join">
+        <dc:Bounds x="3265" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PostMortem_di" bpmnElement="Task_PostMortem">
+        <dc:Bounds x="3415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OK_di" bpmnElement="End_OK">
+        <dc:Bounds x="3672" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3630" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Branch_di" bpmnElement="Task_Branch">
+        <dc:Bounds x="1015" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fix_di" bpmnElement="Task_Fix">
+        <dc:Bounds x="1215" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CI_di" bpmnElement="Task_CI">
+        <dc:Bounds x="1415" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_CI_di" bpmnElement="Gw_CI" isMarkerVisible="true">
+        <dc:Bounds x="1665" y="780" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1630" y="720" width="120" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Smoke_di" bpmnElement="Task_Smoke">
+        <dc:Bounds x="1815" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Smoke_di" bpmnElement="Gw_Smoke" isMarkerVisible="true">
+        <dc:Bounds x="2065" y="460" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2030" y="428" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Zgloszenie_di" bpmnElement="Task_Zgloszenie">
+        <dc:Bounds x="2215" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_Sklep_di" bpmnElement="Ev_Sklep">
+        <dc:Bounds x="2485" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Msg_Sklep_di" bpmnElement="Msg_Sklep">
+        <dc:Bounds x="2672" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tim_Sklep_di" bpmnElement="Tim_Sklep">
+        <dc:Bounds x="2672" y="617" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="657" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Wsparcie_di" bpmnElement="Task_Wsparcie">
+        <dc:Bounds x="2415" y="588" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Sklep_di" bpmnElement="Gw_Sklep" isMarkerVisible="true">
+        <dc:Bounds x="2865" y="460" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2830" y="428" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Wznow_di" bpmnElement="Task_Wznow">
+        <dc:Bounds x="3015" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tim_Obs_di" bpmnElement="Tim_Obs">
+        <dc:Bounds x="3272" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3230" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Stab_di" bpmnElement="Gw_Stab" isMarkerVisible="true">
+        <dc:Bounds x="3465" y="460" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3430" y="428" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Halt2_di" bpmnElement="Task_Halt2">
+        <dc:Bounds x="3415" y="588" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Merge_di" bpmnElement="Task_Merge">
+        <dc:Bounds x="3615" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_M_Ev_Sklep_di" bpmnElement="Gw_M_Ev_Sklep" isMarkerVisible="true">
+        <dc:Bounds x="2405" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_Start_Alert_Task_Triage_di" bpmnElement="Flow_01_Start_Alert_Task_Triage">
+        <di:waypoint x="308" y="335"/>
+        <di:waypoint x="415" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_Task_Triage_Gw_Krytyczna_di" bpmnElement="Flow_02_Task_Triage_Gw_Krytyczna">
+        <di:waypoint x="565" y="335"/>
+        <di:waypoint x="665" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_Gw_Krytyczna_Task_Halt_di" bpmnElement="Flow_03_Gw_Krytyczna_Task_Halt">
+        <di:waypoint x="715" y="335"/>
+        <di:waypoint x="815" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="721" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_Gw_Krytyczna_Task_Backlog_di" bpmnElement="Flow_04_Gw_Krytyczna_Task_Backlog">
+        <di:waypoint x="690" y="360"/>
+        <di:waypoint x="690" y="438"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="696" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_Task_Backlog_End_Backlog_di" bpmnElement="Flow_05_Task_Backlog_End_Backlog">
+        <di:waypoint x="765" y="485"/>
+        <di:waypoint x="872" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_Task_Halt_Gw_Split_di" bpmnElement="Flow_06_Task_Halt_Gw_Split">
+        <di:waypoint x="965" y="335"/>
+        <di:waypoint x="1065" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_Gw_Split_Gw_Dane_di" bpmnElement="Flow_07_Gw_Split_Gw_Dane">
+        <di:waypoint x="1115" y="335"/>
+        <di:waypoint x="1265" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_Gw_Split_Task_Branch_di" bpmnElement="Flow_08_Gw_Split_Task_Branch">
+        <di:waypoint x="1090" y="360"/>
+        <di:waypoint x="1090" y="758"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_Gw_Dane_Task_IOD_di" bpmnElement="Flow_09_Gw_Dane_Task_IOD">
+        <di:waypoint x="1315" y="335"/>
+        <di:waypoint x="1415" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1321" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Task_IOD_Gw_DaneScal_di" bpmnElement="Flow_10_Task_IOD_Gw_DaneScal">
+        <di:waypoint x="1565" y="335"/>
+        <di:waypoint x="1665" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_Gw_Dane_Gw_DaneScal_di" bpmnElement="Flow_11_Gw_Dane_Gw_DaneScal">
+        <di:waypoint x="1290" y="360"/>
+        <di:waypoint x="1290" y="410"/>
+        <di:waypoint x="1690" y="410"/>
+        <di:waypoint x="1690" y="360"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1296" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Gw_DaneScal_Gw_Join_di" bpmnElement="Flow_12_Gw_DaneScal_Gw_Join">
+        <di:waypoint x="1715" y="335"/>
+        <di:waypoint x="3265" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Task_Branch_Task_Fix_di" bpmnElement="Flow_13_Task_Branch_Task_Fix">
+        <di:waypoint x="1165" y="805"/>
+        <di:waypoint x="1215" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Task_Fix_Task_CI_di" bpmnElement="Flow_14_Task_Fix_Task_CI">
+        <di:waypoint x="1365" y="805"/>
+        <di:waypoint x="1415" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_Task_CI_Gw_CI_di" bpmnElement="Flow_15_Task_CI_Gw_CI">
+        <di:waypoint x="1565" y="805"/>
+        <di:waypoint x="1665" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_Gw_CI_Task_Smoke_di" bpmnElement="Flow_16_Gw_CI_Task_Smoke">
+        <di:waypoint x="1715" y="805"/>
+        <di:waypoint x="1890" y="805"/>
+        <di:waypoint x="1890" y="532"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1721" y="787" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_Gw_CI_Task_Fix_di" bpmnElement="Flow_17_Gw_CI_Task_Fix">
+        <di:waypoint x="1690" y="830"/>
+        <di:waypoint x="1690" y="877"/>
+        <di:waypoint x="1290" y="877"/>
+        <di:waypoint x="1290" y="852"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1696" y="838" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_Task_Smoke_Gw_Smoke_di" bpmnElement="Flow_18_Task_Smoke_Gw_Smoke">
+        <di:waypoint x="1965" y="485"/>
+        <di:waypoint x="2065" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_Gw_Smoke_Task_Zgloszenie_di" bpmnElement="Flow_19_Gw_Smoke_Task_Zgloszenie">
+        <di:waypoint x="2115" y="485"/>
+        <di:waypoint x="2215" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2121" y="467" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_Gw_Smoke_Task_Fix_di" bpmnElement="Flow_20_Gw_Smoke_Task_Fix">
+        <di:waypoint x="2090" y="510"/>
+        <di:waypoint x="2090" y="877"/>
+        <di:waypoint x="1290" y="877"/>
+        <di:waypoint x="1290" y="852"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2096" y="518" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_Task_Zgloszenie_Ev_Sklep_di" bpmnElement="Flow_21_Task_Zgloszenie_Ev_Sklep">
+        <di:waypoint x="2365" y="485"/>
+        <di:waypoint x="2405" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_Ev_Sklep_Msg_Sklep_di" bpmnElement="Flow_22_Ev_Sklep_Msg_Sklep">
+        <di:waypoint x="2535" y="485"/>
+        <di:waypoint x="2672" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_Msg_Sklep_Gw_Sklep_di" bpmnElement="Flow_23_Msg_Sklep_Gw_Sklep">
+        <di:waypoint x="2708" y="485"/>
+        <di:waypoint x="2865" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_Ev_Sklep_Tim_Sklep_di" bpmnElement="Flow_24_Ev_Sklep_Tim_Sklep">
+        <di:waypoint x="2510" y="510"/>
+        <di:waypoint x="2510" y="563"/>
+        <di:waypoint x="2690" y="563"/>
+        <di:waypoint x="2690" y="617"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_Tim_Sklep_Task_Wsparcie_di" bpmnElement="Flow_25_Tim_Sklep_Task_Wsparcie">
+        <di:waypoint x="2672" y="635"/>
+        <di:waypoint x="2565" y="635"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_Task_Wsparcie_Ev_Sklep_di" bpmnElement="Flow_26_Task_Wsparcie_Ev_Sklep">
+        <di:waypoint x="2430" y="588"/>
+        <di:waypoint x="2430" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_Gw_Sklep_Task_Wznow_di" bpmnElement="Flow_27_Gw_Sklep_Task_Wznow">
+        <di:waypoint x="2915" y="485"/>
+        <di:waypoint x="3015" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2921" y="467" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_Gw_Sklep_Task_Fix_di" bpmnElement="Flow_28_Gw_Sklep_Task_Fix">
+        <di:waypoint x="2890" y="510"/>
+        <di:waypoint x="2890" y="877"/>
+        <di:waypoint x="1290" y="877"/>
+        <di:waypoint x="1290" y="852"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2896" y="518" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_Task_Wznow_Tim_Obs_di" bpmnElement="Flow_29_Task_Wznow_Tim_Obs">
+        <di:waypoint x="3165" y="485"/>
+        <di:waypoint x="3272" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_Tim_Obs_Gw_Stab_di" bpmnElement="Flow_30_Tim_Obs_Gw_Stab">
+        <di:waypoint x="3308" y="485"/>
+        <di:waypoint x="3465" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_Gw_Stab_Task_Halt2_di" bpmnElement="Flow_31_Gw_Stab_Task_Halt2">
+        <di:waypoint x="3490" y="510"/>
+        <di:waypoint x="3490" y="588"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3496" y="518" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_Task_Halt2_Task_Fix_di" bpmnElement="Flow_32_Task_Halt2_Task_Fix">
+        <di:waypoint x="3490" y="682"/>
+        <di:waypoint x="3490" y="877"/>
+        <di:waypoint x="1290" y="877"/>
+        <di:waypoint x="1290" y="852"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_Gw_Stab_Task_Merge_di" bpmnElement="Flow_33_Gw_Stab_Task_Merge">
+        <di:waypoint x="3515" y="485"/>
+        <di:waypoint x="3615" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3521" y="467" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_Task_Merge_Gw_Join_di" bpmnElement="Flow_34_Task_Merge_Gw_Join">
+        <di:waypoint x="3690" y="438"/>
+        <di:waypoint x="3690" y="415"/>
+        <di:waypoint x="3290" y="415"/>
+        <di:waypoint x="3290" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_35_Gw_Join_Task_PostMortem_di" bpmnElement="Flow_35_Gw_Join_Task_PostMortem">
+        <di:waypoint x="3315" y="335"/>
+        <di:waypoint x="3415" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_36_Task_PostMortem_End_OK_di" bpmnElement="Flow_36_Task_PostMortem_End_OK">
+        <di:waypoint x="3565" y="335"/>
+        <di:waypoint x="3672" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_37_Gw_M_Ev_Sklep_Ev_Sklep_di" bpmnElement="Flow_37_Gw_M_Ev_Sklep_Ev_Sklep">
+        <di:waypoint x="2455" y="485"/>
+        <di:waypoint x="2485" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="290" y="150"/>
+        <di:waypoint x="290" y="317"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="298" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <di:waypoint x="2290" y="438"/>
+        <di:waypoint x="2290" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2298" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <di:waypoint x="2690" y="150"/>
+        <di:waypoint x="2690" y="467"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2698" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

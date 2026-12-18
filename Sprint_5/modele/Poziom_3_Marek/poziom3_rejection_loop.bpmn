@@ -1,0 +1,598 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Process_RejectionLoop" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collab_Process_RejectionLoop">
+    <bpmn:participant id="Pool_Main" name="Obsługa odrzucenia wydania przez sklep – App Store Rejection Loop (Poziom 3)" processRef="Process_RejectionLoop"/>
+    <bpmn:participant id="Pool_A0" name="Sklepy z aplikacjami (Apple App Review / Google Play Review)"/>
+    <bpmn:messageFlow id="MF_1" name="Decyzja: Rejected" sourceRef="Pool_A0" targetRef="Start_Odrzucenie"/>
+    <bpmn:messageFlow id="MF_2" name="Poprawione wydanie" sourceRef="Task_Ponowne" targetRef="Pool_A0"/>
+    <bpmn:messageFlow id="MF_3" name="Wynik ponownej recenzji" sourceRef="Pool_A0" targetRef="Msg_Decyzja"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_RejectionLoop" name="Obsługa odrzucenia przez sklep – Rejection Loop (Poziom 3)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="Release Operations (Marek)">
+        <bpmn:flowNodeRef>Start_Odrzucenie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Uzasadnienie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Klasyfikacja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Przyczyna</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Metadane</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Scal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Ponowne</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Decyzja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Msg_Decyzja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Akceptacja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_OK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tim_Decyzja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Wsparcie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Limit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Eskalacja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Odwolanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Odwolanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Msg_Odwolanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Odwolanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tim_Odwolanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Ponaglenie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_M_Ev_Decyzja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_M_Ev_Odwolanie</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="Zespół wytwórczy (Kacper, Hubert)">
+        <bpmn:flowNodeRef>Task_Poprawka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Build</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Regresja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Regresja</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Odrzucenie" name="Otrzymano decyzję o odrzuceniu wydania">
+      <bpmn:outgoing>Flow_01_Start_Odrzucenie_Task_Uzasadnienie</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_Odrzucenie_def" messageRef="Message_OdrzucenieWydania"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Uzasadnienie" name="Pobranie uzasadnienia i numeru naruszonej wytycznej">
+      <bpmn:documentation>Zwiększa licznik prób (numerProby), który ogranicza pętlę.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+        <zeebe:ioMapping>
+          <zeebe:output source="=if numerProby = null then 1 else numerProby + 1" target="numerProby"/>
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01_Start_Odrzucenie_Task_Uzasadnienie</bpmn:incoming>
+      <bpmn:incoming>Flow_18_Gw_Limit_Task_Uzasadnienie</bpmn:incoming>
+      <bpmn:outgoing>Flow_02_Task_Uzasadnienie_Task_Klasyfikacja</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Klasyfikacja" name="Klasyfikacja przyczyny odrzucenia">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_02_Task_Uzasadnienie_Task_Klasyfikacja</bpmn:incoming>
+      <bpmn:incoming>Flow_26_Gw_Odwolanie_Task_Klasyfikacja</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_Task_Klasyfikacja_Gw_Przyczyna</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Przyczyna" name="Jaka jest przyczyna odrzucenia?" default="Flow_06_Gw_Przyczyna_Task_Poprawka">
+      <bpmn:incoming>Flow_03_Task_Klasyfikacja_Gw_Przyczyna</bpmn:incoming>
+      <bpmn:outgoing>Flow_04_Gw_Przyczyna_Task_Metadane</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05_Gw_Przyczyna_Task_Odwolanie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_06_Gw_Przyczyna_Task_Poprawka</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Metadane" name="Korekta metadanych i deklaracji Data Safety / App Privacy">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_04_Gw_Przyczyna_Task_Metadane</bpmn:incoming>
+      <bpmn:outgoing>Flow_07_Task_Metadane_Gw_Scal</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Scal">
+      <bpmn:incoming>Flow_07_Task_Metadane_Gw_Scal</bpmn:incoming>
+      <bpmn:incoming>Flow_25_Gw_Odwolanie_Gw_Scal</bpmn:incoming>
+      <bpmn:incoming>Flow_30_Gw_Regresja_Gw_Scal</bpmn:incoming>
+      <bpmn:outgoing>Flow_08_Gw_Scal_Task_Ponowne</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_Ponowne" name="Ponowne przesłanie wydania do recenzji">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-resubmit" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_08_Gw_Scal_Task_Ponowne</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_Task_Ponowne_Ev_Decyzja</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Ev_Decyzja">
+      <bpmn:incoming>Flow_32_Gw_M_Ev_Decyzja_Ev_Decyzja</bpmn:incoming>
+      <bpmn:outgoing>Flow_10_Ev_Decyzja_Msg_Decyzja</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14_Ev_Decyzja_Tim_Decyzja</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Msg_Decyzja" name="Otrzymano decyzję sklepu">
+      <bpmn:incoming>Flow_10_Ev_Decyzja_Msg_Decyzja</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Msg_Decyzja_Gw_Akceptacja</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Msg_Decyzja_def" messageRef="Message_DecyzjaSklepu"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_Akceptacja" name="Czy wydanie zaakceptowano?" default="Flow_12_Gw_Akceptacja_End_OK">
+      <bpmn:incoming>Flow_11_Msg_Decyzja_Gw_Akceptacja</bpmn:incoming>
+      <bpmn:outgoing>Flow_12_Gw_Akceptacja_End_OK</bpmn:outgoing>
+      <bpmn:outgoing>Flow_13_Gw_Akceptacja_Gw_Limit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_OK" name="Wydanie zaakceptowane – przejście do publikacji">
+      <bpmn:incoming>Flow_12_Gw_Akceptacja_End_OK</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Tim_Decyzja" name="Brak decyzji przez 3 dni">
+      <bpmn:incoming>Flow_14_Ev_Decyzja_Tim_Decyzja</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Tim_Decyzja_Task_Wsparcie</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Tim_Decyzja_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_Wsparcie" name="Kontakt ze wsparciem sklepu">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_15_Tim_Decyzja_Task_Wsparcie</bpmn:incoming>
+      <bpmn:outgoing>Flow_16_Task_Wsparcie_Ev_Decyzja</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Limit" name="Czy wykorzystano 3 próby?" default="Flow_18_Gw_Limit_Task_Uzasadnienie">
+      <bpmn:incoming>Flow_13_Gw_Akceptacja_Gw_Limit</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_Gw_Limit_End_Eskalacja</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18_Gw_Limit_Task_Uzasadnienie</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Eskalacja" name="Wydanie wstrzymane – eskalacja do zespołu">
+      <bpmn:incoming>Flow_17_Gw_Limit_End_Eskalacja</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_Odwolanie" name="Złożenie odwołania od decyzji sklepu">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-appeal" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05_Gw_Przyczyna_Task_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_19_Task_Odwolanie_Ev_Odwolanie</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Ev_Odwolanie">
+      <bpmn:incoming>Flow_33_Gw_M_Ev_Odwolanie_Ev_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_20_Ev_Odwolanie_Msg_Odwolanie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_22_Ev_Odwolanie_Tim_Odwolanie</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Msg_Odwolanie" name="Otrzymano wynik odwołania">
+      <bpmn:incoming>Flow_20_Ev_Odwolanie_Msg_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_21_Msg_Odwolanie_Gw_Odwolanie</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Msg_Odwolanie_def" messageRef="Message_WynikOdwolania"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gw_Odwolanie" name="Czy odwołanie uwzględniono?" default="Flow_25_Gw_Odwolanie_Gw_Scal">
+      <bpmn:incoming>Flow_21_Msg_Odwolanie_Gw_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_25_Gw_Odwolanie_Gw_Scal</bpmn:outgoing>
+      <bpmn:outgoing>Flow_26_Gw_Odwolanie_Task_Klasyfikacja</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:intermediateCatchEvent id="Tim_Odwolanie" name="Brak odpowiedzi przez 7 dni">
+      <bpmn:incoming>Flow_22_Ev_Odwolanie_Tim_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_23_Tim_Odwolanie_Task_Ponaglenie</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Tim_Odwolanie_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_Ponaglenie" name="Ponaglenie odwołania">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_23_Tim_Odwolanie_Task_Ponaglenie</bpmn:incoming>
+      <bpmn:outgoing>Flow_24_Task_Ponaglenie_Ev_Odwolanie</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Poprawka" name="Poprawka kodu lub interfejsu zgodnie z wytyczną">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_06_Gw_Przyczyna_Task_Poprawka</bpmn:incoming>
+      <bpmn:incoming>Flow_31_Gw_Regresja_Task_Poprawka</bpmn:incoming>
+      <bpmn:outgoing>Flow_27_Task_Poprawka_Task_Build</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Build" name="Przebudowa i podpisanie paczki w potoku CI/CD">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="ci-rebuild" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_27_Task_Poprawka_Task_Build</bpmn:incoming>
+      <bpmn:outgoing>Flow_28_Task_Build_Task_Regresja</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_Regresja" name="Regresja: smoke test i ochrona danych medycznych">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_28_Task_Build_Task_Regresja</bpmn:incoming>
+      <bpmn:outgoing>Flow_29_Task_Regresja_Gw_Regresja</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Regresja" name="Czy regresja zaliczona?" default="Flow_30_Gw_Regresja_Gw_Scal">
+      <bpmn:incoming>Flow_29_Task_Regresja_Gw_Regresja</bpmn:incoming>
+      <bpmn:outgoing>Flow_30_Gw_Regresja_Gw_Scal</bpmn:outgoing>
+      <bpmn:outgoing>Flow_31_Gw_Regresja_Task_Poprawka</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gw_M_Ev_Decyzja">
+      <bpmn:incoming>Flow_09_Task_Ponowne_Ev_Decyzja</bpmn:incoming>
+      <bpmn:incoming>Flow_16_Task_Wsparcie_Ev_Decyzja</bpmn:incoming>
+      <bpmn:outgoing>Flow_32_Gw_M_Ev_Decyzja_Ev_Decyzja</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gw_M_Ev_Odwolanie">
+      <bpmn:incoming>Flow_19_Task_Odwolanie_Ev_Odwolanie</bpmn:incoming>
+      <bpmn:incoming>Flow_24_Task_Ponaglenie_Ev_Odwolanie</bpmn:incoming>
+      <bpmn:outgoing>Flow_33_Gw_M_Ev_Odwolanie_Ev_Odwolanie</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_01_Start_Odrzucenie_Task_Uzasadnienie" sourceRef="Start_Odrzucenie" targetRef="Task_Uzasadnienie"/>
+    <bpmn:sequenceFlow id="Flow_02_Task_Uzasadnienie_Task_Klasyfikacja" sourceRef="Task_Uzasadnienie" targetRef="Task_Klasyfikacja"/>
+    <bpmn:sequenceFlow id="Flow_03_Task_Klasyfikacja_Gw_Przyczyna" sourceRef="Task_Klasyfikacja" targetRef="Gw_Przyczyna"/>
+    <bpmn:sequenceFlow id="Flow_04_Gw_Przyczyna_Task_Metadane" name="Metadane" sourceRef="Gw_Przyczyna" targetRef="Task_Metadane">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=przyczyna = "metadane"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_05_Gw_Przyczyna_Task_Odwolanie" name="Decyzja niezasadna" sourceRef="Gw_Przyczyna" targetRef="Task_Odwolanie">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=przyczyna = "odwolanie"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_06_Gw_Przyczyna_Task_Poprawka" name="Błąd w aplikacji" sourceRef="Gw_Przyczyna" targetRef="Task_Poprawka"/>
+    <bpmn:sequenceFlow id="Flow_07_Task_Metadane_Gw_Scal" sourceRef="Task_Metadane" targetRef="Gw_Scal"/>
+    <bpmn:sequenceFlow id="Flow_08_Gw_Scal_Task_Ponowne" sourceRef="Gw_Scal" targetRef="Task_Ponowne"/>
+    <bpmn:sequenceFlow id="Flow_09_Task_Ponowne_Ev_Decyzja" sourceRef="Task_Ponowne" targetRef="Gw_M_Ev_Decyzja"/>
+    <bpmn:sequenceFlow id="Flow_10_Ev_Decyzja_Msg_Decyzja" sourceRef="Ev_Decyzja" targetRef="Msg_Decyzja"/>
+    <bpmn:sequenceFlow id="Flow_11_Msg_Decyzja_Gw_Akceptacja" sourceRef="Msg_Decyzja" targetRef="Gw_Akceptacja"/>
+    <bpmn:sequenceFlow id="Flow_12_Gw_Akceptacja_End_OK" name="Tak" sourceRef="Gw_Akceptacja" targetRef="End_OK"/>
+    <bpmn:sequenceFlow id="Flow_13_Gw_Akceptacja_Gw_Limit" name="Nie" sourceRef="Gw_Akceptacja" targetRef="Gw_Limit">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=wydanieZaakceptowane = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_14_Ev_Decyzja_Tim_Decyzja" sourceRef="Ev_Decyzja" targetRef="Tim_Decyzja"/>
+    <bpmn:sequenceFlow id="Flow_15_Tim_Decyzja_Task_Wsparcie" sourceRef="Tim_Decyzja" targetRef="Task_Wsparcie"/>
+    <bpmn:sequenceFlow id="Flow_16_Task_Wsparcie_Ev_Decyzja" sourceRef="Task_Wsparcie" targetRef="Gw_M_Ev_Decyzja"/>
+    <bpmn:sequenceFlow id="Flow_17_Gw_Limit_End_Eskalacja" name="Tak" sourceRef="Gw_Limit" targetRef="End_Eskalacja">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=numerProby &gt;= 3</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18_Gw_Limit_Task_Uzasadnienie" name="Nie" sourceRef="Gw_Limit" targetRef="Task_Uzasadnienie"/>
+    <bpmn:sequenceFlow id="Flow_19_Task_Odwolanie_Ev_Odwolanie" sourceRef="Task_Odwolanie" targetRef="Gw_M_Ev_Odwolanie"/>
+    <bpmn:sequenceFlow id="Flow_20_Ev_Odwolanie_Msg_Odwolanie" sourceRef="Ev_Odwolanie" targetRef="Msg_Odwolanie"/>
+    <bpmn:sequenceFlow id="Flow_21_Msg_Odwolanie_Gw_Odwolanie" sourceRef="Msg_Odwolanie" targetRef="Gw_Odwolanie"/>
+    <bpmn:sequenceFlow id="Flow_22_Ev_Odwolanie_Tim_Odwolanie" sourceRef="Ev_Odwolanie" targetRef="Tim_Odwolanie"/>
+    <bpmn:sequenceFlow id="Flow_23_Tim_Odwolanie_Task_Ponaglenie" sourceRef="Tim_Odwolanie" targetRef="Task_Ponaglenie"/>
+    <bpmn:sequenceFlow id="Flow_24_Task_Ponaglenie_Ev_Odwolanie" sourceRef="Task_Ponaglenie" targetRef="Gw_M_Ev_Odwolanie"/>
+    <bpmn:sequenceFlow id="Flow_25_Gw_Odwolanie_Gw_Scal" name="Tak" sourceRef="Gw_Odwolanie" targetRef="Gw_Scal"/>
+    <bpmn:sequenceFlow id="Flow_26_Gw_Odwolanie_Task_Klasyfikacja" name="Nie" sourceRef="Gw_Odwolanie" targetRef="Task_Klasyfikacja">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=odwolanieUwzglednione = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_27_Task_Poprawka_Task_Build" sourceRef="Task_Poprawka" targetRef="Task_Build"/>
+    <bpmn:sequenceFlow id="Flow_28_Task_Build_Task_Regresja" sourceRef="Task_Build" targetRef="Task_Regresja"/>
+    <bpmn:sequenceFlow id="Flow_29_Task_Regresja_Gw_Regresja" sourceRef="Task_Regresja" targetRef="Gw_Regresja"/>
+    <bpmn:sequenceFlow id="Flow_30_Gw_Regresja_Gw_Scal" name="Tak" sourceRef="Gw_Regresja" targetRef="Gw_Scal"/>
+    <bpmn:sequenceFlow id="Flow_31_Gw_Regresja_Task_Poprawka" name="Nie" sourceRef="Gw_Regresja" targetRef="Task_Poprawka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=regresjaZaliczona = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_32_Gw_M_Ev_Decyzja_Ev_Decyzja" sourceRef="Gw_M_Ev_Decyzja" targetRef="Ev_Decyzja"/>
+    <bpmn:sequenceFlow id="Flow_33_Gw_M_Ev_Odwolanie_Ev_Odwolanie" sourceRef="Gw_M_Ev_Odwolanie" targetRef="Ev_Odwolanie"/>
+  </bpmn:process>
+  <bpmn:message id="Message_OdrzucenieWydania" name="OdrzucenieWydania"/>
+  <bpmn:message id="Message_DecyzjaSklepu" name="DecyzjaSklepu">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=wydanieId"/>
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:message id="Message_WynikOdwolania" name="WynikOdwolania">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=wydanieId"/>
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Process_RejectionLoop">
+      <bpmndi:BPMNShape id="Pool_Main_di" bpmnElement="Pool_Main" isHorizontal="true">
+        <dc:Bounds x="150" y="250" width="2660" height="640"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="180" y="250" width="2630" height="470"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="180" y="720" width="2630" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_A0_di" bpmnElement="Pool_A0" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="2660" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Odrzucenie_di" bpmnElement="Start_Odrzucenie">
+        <dc:Bounds x="272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Uzasadnienie_di" bpmnElement="Task_Uzasadnienie">
+        <dc:Bounds x="415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Klasyfikacja_di" bpmnElement="Task_Klasyfikacja">
+        <dc:Bounds x="615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Przyczyna_di" bpmnElement="Gw_Przyczyna" isMarkerVisible="true">
+        <dc:Bounds x="865" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="264" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Metadane_di" bpmnElement="Task_Metadane">
+        <dc:Bounds x="1015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Scal_di" bpmnElement="Gw_Scal" isMarkerVisible="true">
+        <dc:Bounds x="1665" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ponowne_di" bpmnElement="Task_Ponowne">
+        <dc:Bounds x="1815" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_Decyzja_di" bpmnElement="Ev_Decyzja">
+        <dc:Bounds x="2085" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Msg_Decyzja_di" bpmnElement="Msg_Decyzja">
+        <dc:Bounds x="2272" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2230" y="357" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Akceptacja_di" bpmnElement="Gw_Akceptacja" isMarkerVisible="true">
+        <dc:Bounds x="2465" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2430" y="278" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OK_di" bpmnElement="End_OK">
+        <dc:Bounds x="2672" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tim_Decyzja_di" bpmnElement="Tim_Decyzja">
+        <dc:Bounds x="2272" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2230" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Wsparcie_di" bpmnElement="Task_Wsparcie">
+        <dc:Bounds x="2015" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Limit_di" bpmnElement="Gw_Limit" isMarkerVisible="true">
+        <dc:Bounds x="2465" y="460" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2502" y="415" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Eskalacja_di" bpmnElement="End_Eskalacja">
+        <dc:Bounds x="2672" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2630" y="507" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Odwolanie_di" bpmnElement="Task_Odwolanie">
+        <dc:Bounds x="815" y="438" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_Odwolanie_di" bpmnElement="Ev_Odwolanie">
+        <dc:Bounds x="1085" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Msg_Odwolanie_di" bpmnElement="Msg_Odwolanie">
+        <dc:Bounds x="1272" y="467" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="507" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Odwolanie_di" bpmnElement="Gw_Odwolanie" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="460" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430" y="428" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tim_Odwolanie_di" bpmnElement="Tim_Odwolanie">
+        <dc:Bounds x="1272" y="617" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="657" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ponaglenie_di" bpmnElement="Task_Ponaglenie">
+        <dc:Bounds x="1015" y="588" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Poprawka_di" bpmnElement="Task_Poprawka">
+        <dc:Bounds x="815" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Build_di" bpmnElement="Task_Build">
+        <dc:Bounds x="1015" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Regresja_di" bpmnElement="Task_Regresja">
+        <dc:Bounds x="1215" y="758" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Regresja_di" bpmnElement="Gw_Regresja" isMarkerVisible="true">
+        <dc:Bounds x="1465" y="780" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1430" y="748" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_M_Ev_Decyzja_di" bpmnElement="Gw_M_Ev_Decyzja" isMarkerVisible="true">
+        <dc:Bounds x="2005" y="310" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_M_Ev_Odwolanie_di" bpmnElement="Gw_M_Ev_Odwolanie" isMarkerVisible="true">
+        <dc:Bounds x="1005" y="460" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_Start_Odrzucenie_Task_Uzasadnienie_di" bpmnElement="Flow_01_Start_Odrzucenie_Task_Uzasadnienie">
+        <di:waypoint x="308" y="335"/>
+        <di:waypoint x="415" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_Task_Uzasadnienie_Task_Klasyfikacja_di" bpmnElement="Flow_02_Task_Uzasadnienie_Task_Klasyfikacja">
+        <di:waypoint x="565" y="335"/>
+        <di:waypoint x="615" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_Task_Klasyfikacja_Gw_Przyczyna_di" bpmnElement="Flow_03_Task_Klasyfikacja_Gw_Przyczyna">
+        <di:waypoint x="765" y="335"/>
+        <di:waypoint x="865" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_Gw_Przyczyna_Task_Metadane_di" bpmnElement="Flow_04_Gw_Przyczyna_Task_Metadane">
+        <di:waypoint x="915" y="335"/>
+        <di:waypoint x="1015" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="921" y="317" width="56" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_Gw_Przyczyna_Task_Odwolanie_di" bpmnElement="Flow_05_Gw_Przyczyna_Task_Odwolanie">
+        <di:waypoint x="890" y="360"/>
+        <di:waypoint x="890" y="438"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="896" y="368" width="110" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_Gw_Przyczyna_Task_Poprawka_di" bpmnElement="Flow_06_Gw_Przyczyna_Task_Poprawka">
+        <di:waypoint x="878" y="348"/>
+        <di:waypoint x="878" y="377"/>
+        <di:waypoint x="790" y="377"/>
+        <di:waypoint x="790" y="805"/>
+        <di:waypoint x="815" y="805"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="395" width="110" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_Task_Metadane_Gw_Scal_di" bpmnElement="Flow_07_Task_Metadane_Gw_Scal">
+        <di:waypoint x="1165" y="335"/>
+        <di:waypoint x="1665" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_Gw_Scal_Task_Ponowne_di" bpmnElement="Flow_08_Gw_Scal_Task_Ponowne">
+        <di:waypoint x="1715" y="335"/>
+        <di:waypoint x="1815" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_Task_Ponowne_Ev_Decyzja_di" bpmnElement="Flow_09_Task_Ponowne_Ev_Decyzja">
+        <di:waypoint x="1965" y="335"/>
+        <di:waypoint x="2005" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Ev_Decyzja_Msg_Decyzja_di" bpmnElement="Flow_10_Ev_Decyzja_Msg_Decyzja">
+        <di:waypoint x="2135" y="335"/>
+        <di:waypoint x="2272" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_Msg_Decyzja_Gw_Akceptacja_di" bpmnElement="Flow_11_Msg_Decyzja_Gw_Akceptacja">
+        <di:waypoint x="2308" y="335"/>
+        <di:waypoint x="2465" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Gw_Akceptacja_End_OK_di" bpmnElement="Flow_12_Gw_Akceptacja_End_OK">
+        <di:waypoint x="2515" y="335"/>
+        <di:waypoint x="2672" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2521" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Gw_Akceptacja_Gw_Limit_di" bpmnElement="Flow_13_Gw_Akceptacja_Gw_Limit">
+        <di:waypoint x="2490" y="360"/>
+        <di:waypoint x="2490" y="460"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2496" y="368" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Ev_Decyzja_Tim_Decyzja_di" bpmnElement="Flow_14_Ev_Decyzja_Tim_Decyzja">
+        <di:waypoint x="2110" y="360"/>
+        <di:waypoint x="2110" y="413"/>
+        <di:waypoint x="2290" y="413"/>
+        <di:waypoint x="2290" y="467"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_Tim_Decyzja_Task_Wsparcie_di" bpmnElement="Flow_15_Tim_Decyzja_Task_Wsparcie">
+        <di:waypoint x="2272" y="485"/>
+        <di:waypoint x="2165" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_Task_Wsparcie_Ev_Decyzja_di" bpmnElement="Flow_16_Task_Wsparcie_Ev_Decyzja">
+        <di:waypoint x="2030" y="438"/>
+        <di:waypoint x="2030" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_Gw_Limit_End_Eskalacja_di" bpmnElement="Flow_17_Gw_Limit_End_Eskalacja">
+        <di:waypoint x="2515" y="485"/>
+        <di:waypoint x="2672" y="485"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2521" y="467" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_Gw_Limit_Task_Uzasadnienie_di" bpmnElement="Flow_18_Gw_Limit_Task_Uzasadnienie">
+        <di:waypoint x="2490" y="510"/>
+        <di:waypoint x="2490" y="883"/>
+        <di:waypoint x="490" y="883"/>
+        <di:waypoint x="490" y="382"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2496" y="518" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_Task_Odwolanie_Ev_Odwolanie_di" bpmnElement="Flow_19_Task_Odwolanie_Ev_Odwolanie">
+        <di:waypoint x="965" y="485"/>
+        <di:waypoint x="1005" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_Ev_Odwolanie_Msg_Odwolanie_di" bpmnElement="Flow_20_Ev_Odwolanie_Msg_Odwolanie">
+        <di:waypoint x="1135" y="485"/>
+        <di:waypoint x="1272" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_Msg_Odwolanie_Gw_Odwolanie_di" bpmnElement="Flow_21_Msg_Odwolanie_Gw_Odwolanie">
+        <di:waypoint x="1308" y="485"/>
+        <di:waypoint x="1465" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_Ev_Odwolanie_Tim_Odwolanie_di" bpmnElement="Flow_22_Ev_Odwolanie_Tim_Odwolanie">
+        <di:waypoint x="1110" y="510"/>
+        <di:waypoint x="1110" y="563"/>
+        <di:waypoint x="1290" y="563"/>
+        <di:waypoint x="1290" y="617"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_Tim_Odwolanie_Task_Ponaglenie_di" bpmnElement="Flow_23_Tim_Odwolanie_Task_Ponaglenie">
+        <di:waypoint x="1272" y="635"/>
+        <di:waypoint x="1165" y="635"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_Task_Ponaglenie_Ev_Odwolanie_di" bpmnElement="Flow_24_Task_Ponaglenie_Ev_Odwolanie">
+        <di:waypoint x="1030" y="588"/>
+        <di:waypoint x="1030" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_Gw_Odwolanie_Gw_Scal_di" bpmnElement="Flow_25_Gw_Odwolanie_Gw_Scal">
+        <di:waypoint x="1515" y="485"/>
+        <di:waypoint x="1690" y="485"/>
+        <di:waypoint x="1690" y="360"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1521" y="467" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_Gw_Odwolanie_Task_Klasyfikacja_di" bpmnElement="Flow_26_Gw_Odwolanie_Task_Klasyfikacja">
+        <di:waypoint x="1490" y="510"/>
+        <di:waypoint x="1490" y="697"/>
+        <di:waypoint x="690" y="697"/>
+        <di:waypoint x="690" y="382"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="518" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_Task_Poprawka_Task_Build_di" bpmnElement="Flow_27_Task_Poprawka_Task_Build">
+        <di:waypoint x="965" y="805"/>
+        <di:waypoint x="1015" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_Task_Build_Task_Regresja_di" bpmnElement="Flow_28_Task_Build_Task_Regresja">
+        <di:waypoint x="1165" y="805"/>
+        <di:waypoint x="1215" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_Task_Regresja_Gw_Regresja_di" bpmnElement="Flow_29_Task_Regresja_Gw_Regresja">
+        <di:waypoint x="1365" y="805"/>
+        <di:waypoint x="1465" y="805"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_Gw_Regresja_Gw_Scal_di" bpmnElement="Flow_30_Gw_Regresja_Gw_Scal">
+        <di:waypoint x="1515" y="805"/>
+        <di:waypoint x="1708" y="805"/>
+        <di:waypoint x="1708" y="342"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1521" y="787" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_Gw_Regresja_Task_Poprawka_di" bpmnElement="Flow_31_Gw_Regresja_Task_Poprawka">
+        <di:waypoint x="1490" y="830"/>
+        <di:waypoint x="1490" y="877"/>
+        <di:waypoint x="890" y="877"/>
+        <di:waypoint x="890" y="852"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1496" y="838" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_Gw_M_Ev_Decyzja_Ev_Decyzja_di" bpmnElement="Flow_32_Gw_M_Ev_Decyzja_Ev_Decyzja">
+        <di:waypoint x="2055" y="335"/>
+        <di:waypoint x="2085" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_Gw_M_Ev_Odwolanie_Ev_Odwolanie_di" bpmnElement="Flow_33_Gw_M_Ev_Odwolanie_Ev_Odwolanie">
+        <di:waypoint x="1055" y="485"/>
+        <di:waypoint x="1085" y="485"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="290" y="150"/>
+        <di:waypoint x="290" y="317"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="298" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <di:waypoint x="1890" y="288"/>
+        <di:waypoint x="1890" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1898" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <di:waypoint x="2290" y="150"/>
+        <di:waypoint x="2290" y="317"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2298" y="188" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

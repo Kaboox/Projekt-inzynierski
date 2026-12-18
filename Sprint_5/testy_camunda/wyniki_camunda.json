@@ -1,0 +1,433 @@
+{
+ "silnik": "8.10.13",
+ "data": "2026-12-16T21:30:47.947Z",
+ "modele": {
+  "UX": {
+   "plik": "Poziom_3_Hubert/poziom3_badania_ux.bpmn",
+   "scenariusze": [
+    {
+     "id": "UX-1",
+     "opis": "ścieżka główna",
+     "instancja": "2251799813706616",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "oczekiwany": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "zgodny": true,
+     "elementy": 17,
+     "przeplywy": [
+      "Flow_01_Start_H_Badania_Task_H_Cele",
+      "Flow_02_Task_H_Cele_Task_H_Scenariusz",
+      "Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja",
+      "Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow",
+      "Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza",
+      "Flow_06_Task_H_Synteza_Gateway_H_PainPoints",
+      "Flow_07_Gateway_H_PainPoints_Task_H_Persony",
+      "Flow_10_Task_H_Persony_Task_H_PJM",
+      "Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji",
+      "Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia",
+      "Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz",
+      "Flow_18_Gateway_H_Triaz_Task_H_UserStories",
+      "Flow_21_Task_H_UserStories_Task_H_EksportUserStories",
+      "Flow_22_Task_H_EksportUserStories_End_H_Badania",
+      "Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia",
+      "Flow_13_Ev_H_Opinia_Event_H_CatchOpinia"
+     ],
+     "kroki": {
+      "Task_H_Cele": 1,
+      "Task_H_Scenariusz": 1,
+      "Task_H_Rekrutacja": 1,
+      "Task_H_PrzeprowadzenieWywiadow": 1,
+      "Task_H_Synteza": 1,
+      "Task_H_Persony": 1,
+      "Task_H_PJM": 1,
+      "Task_H_WyslanieDoWalidacji": 1,
+      "Ev_H_Opinia": 1,
+      "Task_H_UserStories": 1,
+      "Task_H_EksportUserStories": 1
+     }
+    },
+    {
+     "id": "UX-2",
+     "opis": "niejednoznaczne bariery i poprawka po triażu",
+     "instancja": "2251799813706756",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "oczekiwany": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "zgodny": true,
+     "elementy": 28,
+     "przeplywy": [
+      "Flow_01_Start_H_Badania_Task_H_Cele",
+      "Flow_02_Task_H_Cele_Task_H_Scenariusz",
+      "Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja",
+      "Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow",
+      "Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza",
+      "Flow_06_Task_H_Synteza_Gateway_H_PainPoints",
+      "Flow_07_Gateway_H_PainPoints_Task_H_Persony",
+      "Flow_08_Gateway_H_PainPoints_Task_H_Poglebienie",
+      "Flow_09_Task_H_Poglebienie_Task_H_PrzeprowadzenieWywiadow",
+      "Flow_10_Task_H_Persony_Task_H_PJM",
+      "Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji",
+      "Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia",
+      "Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz",
+      "Flow_18_Gateway_H_Triaz_Task_H_UserStories",
+      "Flow_19_Gateway_H_Triaz_Task_H_Korekta",
+      "Flow_20_Task_H_Korekta_Task_H_PJM",
+      "Flow_21_Task_H_UserStories_Task_H_EksportUserStories",
+      "Flow_22_Task_H_EksportUserStories_End_H_Badania",
+      "Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia",
+      "Flow_13_Ev_H_Opinia_Event_H_CatchOpinia"
+     ],
+     "kroki": {
+      "Task_H_Cele": 1,
+      "Task_H_Scenariusz": 1,
+      "Task_H_Rekrutacja": 1,
+      "Task_H_PrzeprowadzenieWywiadow": 2,
+      "Task_H_Synteza": 2,
+      "Task_H_Poglebienie": 1,
+      "Task_H_Persony": 1,
+      "Task_H_PJM": 2,
+      "Task_H_WyslanieDoWalidacji": 2,
+      "Ev_H_Opinia": 2,
+      "Task_H_Korekta": 1,
+      "Task_H_UserStories": 1,
+      "Task_H_EksportUserStories": 1
+     }
+    },
+    {
+     "id": "UX-3",
+     "opis": "brak opinii w terminie, ponaglenie",
+     "instancja": "2251799813706988",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "oczekiwany": [
+      "Specyfikacja badawcza UX zatwierdzona"
+     ],
+     "zgodny": true,
+     "elementy": 21,
+     "przeplywy": [
+      "Flow_01_Start_H_Badania_Task_H_Cele",
+      "Flow_02_Task_H_Cele_Task_H_Scenariusz",
+      "Flow_03_Task_H_Scenariusz_Task_H_Rekrutacja",
+      "Flow_04_Task_H_Rekrutacja_Task_H_PrzeprowadzenieWywiadow",
+      "Flow_05_Task_H_PrzeprowadzenieWywiadow_Task_H_Synteza",
+      "Flow_06_Task_H_Synteza_Gateway_H_PainPoints",
+      "Flow_07_Gateway_H_PainPoints_Task_H_Persony",
+      "Flow_10_Task_H_Persony_Task_H_PJM",
+      "Flow_11_Task_H_PJM_Task_H_WyslanieDoWalidacji",
+      "Flow_12_Task_H_WyslanieDoWalidacji_Ev_H_Opinia",
+      "Flow_14_Event_H_CatchOpinia_Gateway_H_Triaz",
+      "Flow_16_Timer_H_Opinia_Task_H_Ponaglenie",
+      "Flow_17_Task_H_Ponaglenie_Ev_H_Opinia",
+      "Flow_18_Gateway_H_Triaz_Task_H_UserStories",
+      "Flow_21_Task_H_UserStories_Task_H_EksportUserStories",
+      "Flow_22_Task_H_EksportUserStories_End_H_Badania",
+      "Flow_23_Gw_M_Ev_H_Opinia_Ev_H_Opinia",
+      "Flow_13_Ev_H_Opinia_Event_H_CatchOpinia",
+      "Flow_15_Ev_H_Opinia_Timer_H_Opinia"
+     ],
+     "kroki": {
+      "Task_H_Cele": 1,
+      "Task_H_Scenariusz": 1,
+      "Task_H_Rekrutacja": 1,
+      "Task_H_PrzeprowadzenieWywiadow": 1,
+      "Task_H_Synteza": 1,
+      "Task_H_Persony": 1,
+      "Task_H_PJM": 1,
+      "Task_H_WyslanieDoWalidacji": 1,
+      "Ev_H_Opinia": 2,
+      "Task_H_Ponaglenie": 1,
+      "Task_H_UserStories": 1,
+      "Task_H_EksportUserStories": 1
+     }
+    }
+   ],
+   "przeplywy": 23,
+   "pokryte": 23,
+   "niepokryte": []
+  },
+  "DS": {
+   "plik": "Poziom_3_Hubert/poziom3_design_system_wcag.bpmn",
+   "scenariusze": [
+    {
+     "id": "DS-1",
+     "opis": "ścieżka główna",
+     "instancja": "2251799813707197",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "oczekiwany": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "zgodny": true,
+     "elementy": 16,
+     "przeplywy": [
+      "Flow_01_Start_H_DesignSystem_Task_H_Tokeny",
+      "Flow_02_Task_H_Tokeny_Task_H_Komponenty",
+      "Flow_03_Task_H_Komponenty_Task_H_HiFi",
+      "Flow_04_Task_H_HiFi_Task_H_WyslanieDoAudytu",
+      "Flow_05_Task_H_WyslanieDoAudytu_Ev_H_Audyt",
+      "Flow_07_Event_H_CatchWynikAudytu_Gateway_H_WCAG",
+      "Flow_08_Gateway_H_WCAG_Task_H_Publikacja",
+      "Flow_11_Task_H_Publikacja_Task_H_EksportDoDev",
+      "Flow_12_Task_H_EksportDoDev_Ev_H_CI",
+      "Flow_14_Event_H_CatchPotwierdzenieCI_Gateway_H_Lintery",
+      "Flow_21_Gateway_H_Lintery_End_H_DesignSystem",
+      "Flow_23_Gw_M_Ev_H_Audyt_Ev_H_Audyt",
+      "Flow_24_Gw_M_Ev_H_CI_Ev_H_CI",
+      "Flow_06_Ev_H_Audyt_Event_H_CatchWynikAudytu",
+      "Flow_13_Ev_H_CI_Event_H_CatchPotwierdzenieCI"
+     ],
+     "kroki": {
+      "Task_H_Tokeny": 1,
+      "Task_H_Komponenty": 1,
+      "Task_H_HiFi": 1,
+      "Task_H_WyslanieDoAudytu": 1,
+      "Ev_H_Audyt": 1,
+      "Task_H_Publikacja": 1,
+      "Task_H_EksportDoDev": 1,
+      "Ev_H_CI": 1
+     }
+    },
+    {
+     "id": "DS-2",
+     "opis": "błędy w audycie WCAG i w linterach",
+     "instancja": "2251799813707298",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "oczekiwany": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "zgodny": true,
+     "elementy": 36,
+     "przeplywy": [
+      "Flow_01_Start_H_DesignSystem_Task_H_Tokeny",
+      "Flow_02_Task_H_Tokeny_Task_H_Komponenty",
+      "Flow_03_Task_H_Komponenty_Task_H_HiFi",
+      "Flow_04_Task_H_HiFi_Task_H_WyslanieDoAudytu",
+      "Flow_05_Task_H_WyslanieDoAudytu_Ev_H_Audyt",
+      "Flow_07_Event_H_CatchWynikAudytu_Gateway_H_WCAG",
+      "Flow_08_Gateway_H_WCAG_Task_H_Publikacja",
+      "Flow_09_Gateway_H_WCAG_Task_H_Korekta",
+      "Flow_10_Task_H_Korekta_Task_H_HiFi",
+      "Flow_11_Task_H_Publikacja_Task_H_EksportDoDev",
+      "Flow_12_Task_H_EksportDoDev_Ev_H_CI",
+      "Flow_14_Event_H_CatchPotwierdzenieCI_Gateway_H_Lintery",
+      "Flow_21_Gateway_H_Lintery_End_H_DesignSystem",
+      "Flow_22_Gateway_H_Lintery_Task_H_Korekta",
+      "Flow_23_Gw_M_Ev_H_Audyt_Ev_H_Audyt",
+      "Flow_24_Gw_M_Ev_H_CI_Ev_H_CI",
+      "Flow_06_Ev_H_Audyt_Event_H_CatchWynikAudytu",
+      "Flow_13_Ev_H_CI_Event_H_CatchPotwierdzenieCI"
+     ],
+     "kroki": {
+      "Task_H_Tokeny": 1,
+      "Task_H_Komponenty": 1,
+      "Task_H_HiFi": 3,
+      "Task_H_WyslanieDoAudytu": 3,
+      "Ev_H_Audyt": 3,
+      "Task_H_Korekta": 2,
+      "Task_H_Publikacja": 2,
+      "Task_H_EksportDoDev": 2,
+      "Ev_H_CI": 2
+     }
+    },
+    {
+     "id": "DS-3",
+     "opis": "brak audytu i raportu w terminie",
+     "instancja": "2251799813707525",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "oczekiwany": [
+      "Medyczny Design System zatwierdzony"
+     ],
+     "zgodny": true,
+     "elementy": 24,
+     "przeplywy": [
+      "Flow_01_Start_H_DesignSystem_Task_H_Tokeny",
+      "Flow_02_Task_H_Tokeny_Task_H_Komponenty",
+      "Flow_03_Task_H_Komponenty_Task_H_HiFi",
+      "Flow_04_Task_H_HiFi_Task_H_WyslanieDoAudytu",
+      "Flow_05_Task_H_WyslanieDoAudytu_Ev_H_Audyt",
+      "Flow_07_Event_H_CatchWynikAudytu_Gateway_H_WCAG",
+      "Flow_08_Gateway_H_WCAG_Task_H_Publikacja",
+      "Flow_11_Task_H_Publikacja_Task_H_EksportDoDev",
+      "Flow_12_Task_H_EksportDoDev_Ev_H_CI",
+      "Flow_14_Event_H_CatchPotwierdzenieCI_Gateway_H_Lintery",
+      "Flow_16_Timer_H_Audyt_Task_H_PonAudyt",
+      "Flow_17_Task_H_PonAudyt_Ev_H_Audyt",
+      "Flow_19_Timer_H_CI_Task_H_PonCI",
+      "Flow_20_Task_H_PonCI_Ev_H_CI",
+      "Flow_21_Gateway_H_Lintery_End_H_DesignSystem",
+      "Flow_23_Gw_M_Ev_H_Audyt_Ev_H_Audyt",
+      "Flow_24_Gw_M_Ev_H_CI_Ev_H_CI",
+      "Flow_06_Ev_H_Audyt_Event_H_CatchWynikAudytu",
+      "Flow_13_Ev_H_CI_Event_H_CatchPotwierdzenieCI",
+      "Flow_15_Ev_H_Audyt_Timer_H_Audyt",
+      "Flow_18_Ev_H_CI_Timer_H_CI"
+     ],
+     "kroki": {
+      "Task_H_Tokeny": 1,
+      "Task_H_Komponenty": 1,
+      "Task_H_HiFi": 1,
+      "Task_H_WyslanieDoAudytu": 1,
+      "Ev_H_Audyt": 2,
+      "Task_H_PonAudyt": 1,
+      "Task_H_Publikacja": 1,
+      "Task_H_EksportDoDev": 1,
+      "Ev_H_CI": 2,
+      "Task_H_PonCI": 1
+     }
+    }
+   ],
+   "przeplywy": 24,
+   "pokryte": 24,
+   "niepokryte": []
+  },
+  "HO": {
+   "plik": "Poziom_3_Hubert/poziom3_design_handoff.bpmn",
+   "scenariusze": [
+    {
+     "id": "HO-1",
+     "opis": "ścieżka główna",
+     "instancja": "2251799813707723",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "oczekiwany": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "zgodny": true,
+     "elementy": 13,
+     "przeplywy": [
+      "Flow_01_Start_H_Handoff_Task_H_DevMode",
+      "Flow_02_Task_H_DevMode_Task_H_Eksport",
+      "Flow_03_Task_H_Eksport_Task_H_Kickoff",
+      "Flow_04_Task_H_Kickoff_Gateway_H_Stany",
+      "Flow_07_Gateway_H_Stany_Task_H_Zadania",
+      "Flow_08_Task_H_Zadania_Gw_H_Build",
+      "Flow_09_Gw_H_Build_Ev_H_Build",
+      "Flow_11_Event_H_Build_Task_H_Inspekcja",
+      "Flow_12_Task_H_Inspekcja_Gateway_H_Pixel",
+      "Flow_16_Gateway_H_Pixel_Task_H_Signoff",
+      "Flow_20_Task_H_Signoff_End_H_Handoff",
+      "Flow_10_Ev_H_Build_Event_H_Build"
+     ],
+     "kroki": {
+      "Task_H_DevMode": 1,
+      "Task_H_Eksport": 1,
+      "Task_H_Kickoff": 1,
+      "Task_H_Zadania": 1,
+      "Ev_H_Build": 1,
+      "Task_H_Inspekcja": 1,
+      "Task_H_Signoff": 1
+     }
+    },
+    {
+     "id": "HO-2",
+     "opis": "braki w makietach i defekt w Design QA",
+     "instancja": "2251799813707790",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "oczekiwany": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "zgodny": true,
+     "elementy": 23,
+     "przeplywy": [
+      "Flow_01_Start_H_Handoff_Task_H_DevMode",
+      "Flow_02_Task_H_DevMode_Task_H_Eksport",
+      "Flow_03_Task_H_Eksport_Task_H_Kickoff",
+      "Flow_04_Task_H_Kickoff_Gateway_H_Stany",
+      "Flow_05_Gateway_H_Stany_Task_H_Uzupelnienie",
+      "Flow_06_Task_H_Uzupelnienie_Task_H_Kickoff",
+      "Flow_07_Gateway_H_Stany_Task_H_Zadania",
+      "Flow_08_Task_H_Zadania_Gw_H_Build",
+      "Flow_09_Gw_H_Build_Ev_H_Build",
+      "Flow_11_Event_H_Build_Task_H_Inspekcja",
+      "Flow_12_Task_H_Inspekcja_Gateway_H_Pixel",
+      "Flow_16_Gateway_H_Pixel_Task_H_Signoff",
+      "Flow_17_Gateway_H_Pixel_Task_H_Defekty",
+      "Flow_18_Task_H_Defekty_Task_H_Naprawa",
+      "Flow_19_Task_H_Naprawa_Gw_H_Build",
+      "Flow_20_Task_H_Signoff_End_H_Handoff",
+      "Flow_10_Ev_H_Build_Event_H_Build"
+     ],
+     "kroki": {
+      "Task_H_DevMode": 1,
+      "Task_H_Eksport": 1,
+      "Task_H_Kickoff": 2,
+      "Task_H_Uzupelnienie": 1,
+      "Task_H_Zadania": 1,
+      "Ev_H_Build": 2,
+      "Task_H_Inspekcja": 2,
+      "Task_H_Defekty": 1,
+      "Task_H_Naprawa": 1,
+      "Task_H_Signoff": 1
+     }
+    },
+    {
+     "id": "HO-3",
+     "opis": "brak buildu w terminie",
+     "instancja": "2251799813707921",
+     "stan": "COMPLETED",
+     "koniec": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "oczekiwany": [
+      "Odbiór UI/UX zakończony, zgoda na Release QA"
+     ],
+     "zgodny": true,
+     "elementy": 17,
+     "przeplywy": [
+      "Flow_01_Start_H_Handoff_Task_H_DevMode",
+      "Flow_02_Task_H_DevMode_Task_H_Eksport",
+      "Flow_03_Task_H_Eksport_Task_H_Kickoff",
+      "Flow_04_Task_H_Kickoff_Gateway_H_Stany",
+      "Flow_07_Gateway_H_Stany_Task_H_Zadania",
+      "Flow_08_Task_H_Zadania_Gw_H_Build",
+      "Flow_09_Gw_H_Build_Ev_H_Build",
+      "Flow_11_Event_H_Build_Task_H_Inspekcja",
+      "Flow_12_Task_H_Inspekcja_Gateway_H_Pixel",
+      "Flow_14_Timer_H_Build_Task_H_PonBuild",
+      "Flow_15_Task_H_PonBuild_Ev_H_Build",
+      "Flow_16_Gateway_H_Pixel_Task_H_Signoff",
+      "Flow_20_Task_H_Signoff_End_H_Handoff",
+      "Flow_10_Ev_H_Build_Event_H_Build",
+      "Flow_13_Ev_H_Build_Timer_H_Build"
+     ],
+     "kroki": {
+      "Task_H_DevMode": 1,
+      "Task_H_Eksport": 1,
+      "Task_H_Kickoff": 1,
+      "Task_H_Zadania": 1,
+      "Ev_H_Build": 2,
+      "Task_H_PonBuild": 1,
+      "Task_H_Inspekcja": 1,
+      "Task_H_Signoff": 1
+     }
+    }
+   ],
+   "przeplywy": 20,
+   "pokryte": 20,
+   "niepokryte": []
+  }
+ }
+}
