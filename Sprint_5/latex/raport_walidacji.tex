@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+\input{wspolne}
+\title{Raport walidacji modeli BPMN\\\large Modele procesów tworzenia aplikacji mobilnej systemu rezerwacji wizyt medycznych i telemedycyny}
+\author{Hubert Jedliński \and Kacper Śmietana \and Marek Rychwa}
+\date{Sprint 5 (02.12--15.12.2026), stan na 16.12.2026}
+\begin{document}\maketitle
+\section{Wynik}
+Po poprawkach wszystkie 12 modeli przechodzi kontrolę: nie ma błędów składni, zakleszczeń, wiszących zdarzeń ani elementów martwych, a z każdego osiągalnego stanu można zakończyć proces. Siedem modeli wykonano dodatkowo w silniku Camunda 8: wszystkie 19 scenariuszy zakończyło się zgodnie z oczekiwaniem i objęło każdy przepływ. W modelach wejściowych poważne błędy miały Poziom 1, Poziom 2 i potok CI/CD.
+\section{Zakres i metoda}
+Walidacja objęła trzy kroki.
+\begin{enumerate}
+\item \textbf{Składnia.} Zgodność pliku z metamodelem BPMN 2.0 (\texttt{bpmn-moddle}) oraz zestaw reguł \texttt{bpmnlint:recommended} 12.2.0.
+\item \textbf{Przepływ tokenów.} Wyczerpujące przejście przestrzeni stanów skryptem \texttt{check.py}. Skrypt startuje od zdarzenia początkowego i rozwija każdą możliwą decyzję na bramkach XOR, rozdzielenie i synchronizację na bramkach AND, nadejście komunikatu lub timera oraz błąd przerywający podproces.
+\item \textbf{Wykonanie.} Uruchomienie siedmiu modeli wykonywalnych w silniku Camunda 8 Run 8.10.13 skryptem \texttt{test\_camunda.mjs}, który wykonuje zadania, wysyła komunikaty i porównuje wynik z oczekiwanym.
+\end{enumerate}
+Model jest uznany za poprawny, gdy spełnia pięć warunków:
+\begin{itemize}
+\item brak zakleszczeń: jedynym stanem bez dalszego ruchu jest stan bez tokenów;
+\item możliwość zakończenia z każdego osiągalnego stanu;
+\item brak elementów martwych: każdy węzeł wykonuje się w co najmniej jednym przebiegu;
+\item brak zwielokrotnienia: na żadnym przepływie nie ma naraz więcej niż jednego tokenu;
+\item brak wiszących zdarzeń i nieobsłużonych błędów.
+\end{itemize}
+\section{Wyniki po poprawkach}
+\tabwalidacja
+Wszystkie ostrzeżenia dotyczą reguły \texttt{fake-join}: do aktywności wchodzi więcej niż jeden przepływ bez jawnej bramki. W BPMN działa to jak scalenie XOR i w zbadanych modelach nie powoduje zwielokrotnienia tokenu.
+\section{Wykonanie w silniku Camunda 8}
+\tabcamunda
+\tabmodeler
+Scenariusze obejmują ścieżkę główną, niepowodzenie na każdej bramce oraz przekroczenie limitów czasu. W testach limitów czasu i we wszystkich testach modeli Hotfix i Telemetria timery skrócono do 4 sekund, w osobnej wersji modelu z dopiskiem TEST. Wartości limitów w modelach pozostały bez zmian.
+
+Silnik nie zapisuje przepływów wychodzących z bramki zdarzeniowej. Uznano je za przebyte, gdy zakończyło się zdarzenie, do którego prowadzą.
+
+Wykonanie wykryło dwa błędy niewidoczne w analizie tokenów: nieprawidłowe odwołania do formularzy w Poziomie 2 oraz warunek bramki \emph{Czy build przeszedł QA i Design QA?}, dodanej przy poprawkach, który sprawdzał nieustawianą zmienną. Oba poprawiono, a testy powtórzono.
+\section{Błędy wykryte i usunięte}
+\tabbledy
+Przed poprawkami reguły \texttt{bpmnlint} zgłaszały po jednym błędzie w Poziomie 1 i potoku CI/CD. Poziom 2 nie miał żadnego błędu składni, a mimo to liczba tokenów rosła bez ograniczeń. Pokazuje to, że sama kontrola składni nie wystarcza.
+\section{Sprawdzenie samego analizatora}
+Skrypt uruchomiono na czterech małych modelach o znanym wyniku.
+\begin{center}\small\begin{tabular}{lll}\toprule
+Model testowy & Oczekiwany wynik & Wynik skryptu\\\midrule
+Rozdzielenie XOR, łączenie AND & zakleszczenie & wykryto zakleszczenie\\
+Rozdzielenie AND, łączenie XOR & zwielokrotnienie tokenu & wykryto zwielokrotnienie\\
+Pętla bez wyjścia & brak zakończenia & wykryto brak zakończenia\\
+Rozdzielenie AND, łączenie AND & model poprawny & brak problemów\\\bottomrule
+\end{tabular}\end{center}
+\section{Ograniczenia}
+\begin{itemize}
+\item Analiza tokenów zakłada, że każda gałąź bramki XOR jest możliwa. Warunki FEEL sprawdzono tylko w modelach wykonanych w silniku.
+\item Każdą pulę zbadano osobno. Zakłada się, że oczekiwany komunikat może nadejść.
+\item Poziom 1 i potok CI/CD są modelami opisowymi (\texttt{isExecutable="false"}) i nie są przeznaczone do wdrożenia w silniku.
+\item Część zadań użytkownika nie ma przypisanych formularzy. Nie jest to błąd BPMN, ale reguły zgodności z Camunda 8.8 zgłaszają ostrzeżenia.
+\item Testy scenariuszowe wykonano w silniku Camunda 8 Run. Wszystkie modele otwarto też w aplikacji Camunda Modeler 5.54.0 wskazanej w Karcie Projektu (tabela~\ref{tab:modeler}): 0 błędów w modelach wykonywalnych. Wbudowana symulacja tokenów nie jest w tej wersji dostępna dla diagramów Camunda 8.
+\end{itemize}
+\section{Odtworzenie wyników}
+\begin{itemize}
+\item Analiza tokenów, w folderze \texttt{walidacja}: \texttt{python3 check.py ../modele/*/*.bpmn}.
+\item Testy siedmiu modeli wykonywalnych, przy działającej Camundzie:\\ plik \texttt{testy\_camunda/URUCHOM\_TESTY.bat}. Wyniki trafiają do \texttt{wyniki\_camunda.json}.
+\end{itemize}
+\section{Zrzuty z wykonania}
+Zrzuty pochodzą ze środowiska testowego z tą samą wersją Camundy.
+\zrzut{UX}{Badania UX, niejednoznaczne bariery i poprawka po triażu}
+\zrzut{DS}{Design System, błędy w audycie WCAG i w linterach}
+\zrzut{HO}{Design Handoff, braki w makietach i defekt w Design QA}
+\zrzut{RL}{Rejection Loop, trzy odrzucenia i eskalacja}
+\zrzut{HF}{Hotfix, naruszenie danych i niepowodzenie na każdej bramce}
+\zrzut{TL}{Telemetria, dane w logach i wdrożenie do 100\%}
+\zrzut{L2}{Poziom 2, jedno niepowodzenie na każdej bramce}
+\end{document}

@@ -1,0 +1,33 @@
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "schemaVersion": 16,
+  "type": "default",
+  "id": "feasibility-review",
+  "components": [
+    {
+      "type": "text",
+      "text": "## Feasibility Review",
+      "id": "feasibility-review_0"
+    },
+    {
+      "type": "checkbox",
+      "key": "edgeCasesCovered",
+      "label": "Makiety pokrywają stany skrajne (pusty, błąd, ładowanie)",
+      "defaultValue": false,
+      "id": "feasibility-review_1"
+    },
+    {
+      "type": "textarea",
+      "key": "missingItems",
+      "label": "Czego brakuje w makietach?",
+      "conditional": {
+        "hide": "=edgeCasesCovered"
+      },
+      "validate": {
+        "required": true
+      },
+      "id": "feasibility-review_2"
+    }
+  ]
+}

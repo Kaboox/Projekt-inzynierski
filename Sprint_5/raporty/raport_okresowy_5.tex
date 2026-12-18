@@ -1,0 +1,142 @@
+% Raport okresowy nr 5 (Sprint 5: procedury wyjątkowe, walidacja, dokumentacja, standard integracji z Jirą).
+% Treść do przeniesienia do oficjalnego szablonu "Raport okresowy" z Moodle/Teams.
+% Miejsca oznaczone \uzup{...} wymagają uzupełnienia przez zespół.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,tabularx,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\uzup}[1]{\textcolor{red}{\textbf{[do uzupełnienia: #1]}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\pole}[1]{\par\smallskip\noindent\textbf{#1}~}
+
+\begin{document}
+\begin{titlepage}\centering
+Uniwersytet Komisji Edukacji Narodowej w Krakowie\\Instytut Bezpieczeństwa i Informatyki
+\vspace{3cm}
+
+{\Large\bfseries PROJEKT INŻYNIERSKI}\par\medskip
+Raport z realizacji projektu\par\medskip
+Raport nr 5\\Okres: 02.12.2026 -- 17.12.2026
+\vspace{1.5cm}
+
+{\Large Opracowanie modeli BPMN dla procesów projektu tworzenia aplikacji mobilnej systemu rezerwacji wizyt medycznych i telemedycyny}
+\vspace{1.5cm}
+
+{\small ZESPÓŁ PROJEKTOWY}\par\medskip
+\begin{tabular}{ll}
+Hubert Jedliński & Nr albumu: \uzup{nr albumu}\\
+Kacper Śmietana & Nr albumu: \uzup{nr albumu}\\
+Marek Rychwa & Nr albumu: \uzup{nr albumu}
+\end{tabular}
+\vspace{1cm}
+
+{\small PROWADZĄCY ZAJĘCIA PROJEKTOWE}\par\medskip
+\uzup{stopień, imię i nazwisko}\\\uzup{stopień, imię i nazwisko}
+\vfill
+Rok akademicki: 2026/2027 \quad Semestr: zimowy\\
+Data dokumentu: 18.12.2026 \quad Wersja: 1.0\par\medskip
+Kraków
+\end{titlepage}
+
+\tableofcontents
+
+\section{Postępy prac nad projektem}
+
+\subsection{Zespół projektowy}
+\begin{tabularx}{\textwidth}{@{}lll@{}}\toprule
+Imię i nazwisko & Numer albumu & E-mail\\\midrule
+Hubert Jedliński & \uzup{nr} & \uzup{e-mail}\\
+Kacper Śmietana & \uzup{nr} & \uzup{e-mail}\\
+Marek Rychwa & \uzup{nr} & \uzup{e-mail}\\\bottomrule
+\end{tabularx}
+
+\subsection{Zestawienie zadań}
+\begin{tabularx}{\textwidth}{@{}lYll@{}}\toprule
+Osoba & Zadanie & Stan & Opis\\\midrule
+Hubert Jedliński & Poprawki Poziomu 1 i modeli UX po walidacji & zakończone & \ref{sec:h1}\\
+Hubert Jedliński & Design Handoff: REST Connector i formularze zadań & zakończone & \ref{sec:h2}\\
+Kacper Śmietana & Poprawki Poziomu 2 i potoku CI/CD po walidacji & zakończone & \ref{sec:k1}\\
+Kacper Śmietana & Jednolity standard integracji z Jirą & zakończone & \ref{sec:k2}\\
+Marek Rychwa & Modele Rejection Loop, Telemetria i Hotfix & zakończone & \ref{sec:m1}\\
+Marek Rychwa & Walidacja 12 modeli i raport walidacji & zakończone & \ref{sec:m2}\\\bottomrule
+\end{tabularx}
+
+\subsection{Opis wykonanych prac}
+
+\subsubsection{Hubert Jedliński: poprawki Poziomu 1 i modeli UX}\label{sec:h1}
+\pole{Cel i zakres:} usunięcie błędów wykrytych przez walidację w modelach obszaru UX/UI i w modelu Poziomu 1.
+\pole{Wykonane prace:} Poziom 1: połączenie trzech niezależnych torów w jeden proces z bramkami AND, obsługa pięciu wiszących zdarzeń błędu powrotem do backlogu, poprawienie kroków podprocesu kompilacji i powrotu po odrzuceniu specyfikacji, usunięcie pięciu nieistniejących odwołań do formularzy. Modele UX: limity czasu z ponagleniem w czterech miejscach oczekiwania na komunikat, bramka \emph{Czy raport linterów jest bez błędów?} w Design System, krok naprawy defektu po stronie dewelopera w Design Handoff. Opis modeli UX/UI w rozdziale dokumentacji \emph{Poziom 3: procesy UX/UI}.
+\pole{Rezultat i weryfikacja:} poprawione modele przechodzą analizę przepływu tokenów bez problemów (pkt \ref{sec:m2}); poprawki ujęte w zestawieniu błędów raportu walidacji.
+\pole{Materiały potwierdzające:} Z1, Z2, Z4.
+
+\subsubsection{Hubert Jedliński: Design Handoff na REST Connector}\label{sec:h2}
+\pole{Cel i zakres:} przejście wykonywalnej wersji Design Handoff z osobnego workera Node.js na wbudowany REST Connector Camundy, zgodnie ze standardem zespołu (pkt \ref{sec:k2}).
+\pole{Wykonane prace:} przepisanie sześciu zadań automatycznych na connectory Jira REST API v2 (epik, komentarz o eksporcie tokenów, zgłoszenie braków, zadania wdrożeniowe, defekt UI, protokół odbioru z przejściem zgłoszenia do stanu \emph{Done}); dodanie trzech formularzy zadań użytkownika (rozpoczęcie handoffu, przegląd wykonalności, inspekcja Design QA); ujednolicenie nazwy komunikatu o gotowym buildzie.
+\pole{Rezultat i weryfikacja:} wszystkie wyrażenia FEEL modelu obliczone w oficjalnym silniku FEEL Camundy (1.22.1) na przykładowych danych, także przy pustych polach: bez błędów. Model nadal przechodzi walidację. Przebieg z prawdziwą Jirą zaplanowano na kolejny okres.
+\pole{Materiały potwierdzające:} Z1, Z5.
+
+\subsubsection{Kacper Śmietana: poprawki Poziomu 2 i potoku CI/CD}\label{sec:k1}
+\pole{Cel i zakres:} pełny diagram Poziomu 2 i usunięcie błędów wykrytych przez walidację w modelach obszaru developmentu.
+\pole{Wykonane prace:} pojedyncze diagramy i pełny przepływ Poziomu 2 w repozytorium (\texttt{9e590cd}, \texttt{8dd9ff6}, \texttt{1e1e7a4}). Poziom 2: bramka AND łącząca QA i Design QA (wcześniej każdy powrót do backlogu tworzył kolejny token Design QA) i wspólna decyzja o wyniku obu torów, usunięcie odwołań do nieistniejących formularzy, powrót defektu wizualnego do dewelopera. Potok CI/CD: zdarzenie zgłoszenia defektu zmienione na komunikatowe zdarzenie początkowe (wcześniej dwa elementy były nieosiągalne). Opis modeli w rozdziale dokumentacji \emph{Poziom 3: development i QA}.
+\pole{Rezultat i weryfikacja:} poprawione modele przechodzą analizę przepływu tokenów bez problemów (pkt \ref{sec:m2}). Najważniejszy wniosek: Poziom 2 nie miał błędów składni, a nieograniczony przyrost tokenów wykryła dopiero analiza przepływu.
+\pole{Materiały potwierdzające:} Z1, Z2, Z4, Z6.
+
+\subsubsection{Kacper Śmietana: standard integracji z Jirą}\label{sec:k2}
+\pole{Cel i zakres:} jeden sposób łączenia z Jirą we wszystkich modelach oraz usunięcie danych dostępowych ze zmiennych procesu (widocznych w Operate).
+\pole{Wykonane prace:} ustalenie standardu: REST Connector Camundy, Jira REST API v2, adres, login, token, klucz projektu i identyfikator przejścia jako sekrety silnika; opis konfiguracji w \texttt{modele/JIRA.md}. Przeniesienie modelu pobrania zgłoszenia i modelu testów smoke na sekrety (logika procesów bez zmian).
+\pole{Rezultat i weryfikacja:} wszystkie 34 wyrażenia FEEL z trzech modeli z Jirą obliczone w oficjalnym silniku FEEL Camundy bez błędów; modele przechodzą walidację.
+\pole{Materiały potwierdzające:} Z1, Z5.
+
+\subsubsection{Marek Rychwa: modele procedur wyjątkowych}\label{sec:m1}
+\pole{Cel i zakres:} wymagane przez Kartę Projektu modele fazy utrzymania z obszaru QA i wydań.
+\pole{Wykonane prace:} \emph{Rejection Loop} (trzy przyczyny odrzucenia przez sklep, limit trzech prób, limity 3 i 7 dni na decyzję), \emph{Telemetria Crashlytics} (stopniowe wdrażanie, 24-godzinne okno obserwacji, próg Crash-Free Users 99\%, kontrola telemetrii pod kątem danych pacjentów) i \emph{Hotfix Pipeline} (ocena naruszenia danych równolegle z naprawą zgodnie z art. 33 RODO, skrócony potok z zachowaniem testów i SAST, scalenie poprawki do gałęzi głównej). Opis w rozdziale dokumentacji \emph{Poziom 3: procedury wyjątkowe}.
+\pole{Rezultat i weryfikacja:} trzy modele wykonywalne, objęte walidacją i testami w Camundzie (pkt \ref{sec:m2}).
+\pole{Materiały potwierdzające:} Z1, Z2, Z4.
+
+\subsubsection{Marek Rychwa: walidacja modeli}\label{sec:m2}
+\pole{Cel i zakres:} sprawdzenie, że wszystkie 12 modeli jest poprawnych: bez zakleszczeń, z możliwością zakończenia z każdego stanu, bez martwych elementów i bez nieograniczonego mnożenia tokenów.
+\pole{Wykonane prace:} kontrola składni regułami \texttt{bpmnlint}; skrypt \texttt{check.py} przechodzący wszystkie osiągalne stany modelu (decyzje na bramkach XOR, rozdzielenie i synchronizacja AND, komunikaty, timery i błędy przerywające podproces) wraz z testami \texttt{test\_check.py}; skrypt \texttt{test\_camunda.mjs}, który wykonuje modele w silniku i porównuje zakończenie z oczekiwanym; raport walidacji z metodą, wynikami i ograniczeniami; rozdział dokumentacji \emph{Walidacja modeli}.
+\pole{Rezultat i weryfikacja:} po poprawkach wszystkie 12 modeli przechodzi analizę bez problemów. Siedem modeli wykonywalnych przeszło w Camunda 8 Run 8.10.13 wszystkie 19 scenariuszy (ścieżka główna, niepowodzenie na każdej bramce, przekroczenie limitów czasu), obejmując 257 z 257 przepływów. Analizator sprawdzono na czterech modelach o znanym wyniku.
+\pole{Materiały potwierdzające:} Z2, Z3, Z4.
+
+\subsection{Problemy i zmiany w planie}
+\begin{itemize}
+\item Modele wejściowe zawierały błędy niewidoczne dla kontroli składni (pkt \ref{sec:h1}, \ref{sec:k1}). Wprowadzono walidację przepływu tokenów i testy w silniku jako stały element prac.
+\item Karta Projektu wskazuje walidację w aplikacji Camunda Modeler, a testy wykonano w silniku Camunda 8 Run. Otwarcie modeli i symulację w Camunda Modeler zaplanowano na kolejny okres.
+\item Dane dostępowe do Jiry były przekazywane jako zmienne procesu i zapisane w skrypcie startowym. Przeniesiono je do sekretów silnika (pkt \ref{sec:k2}); dotychczasowy token zostanie unieważniony i zastąpiony nowym.
+\item Wybór sposobu integracji z Jirą: zrezygnowano z własnego workera Node.js na rzecz wbudowanego REST Connectora, ponieważ cała logika integracji jest wtedy widoczna w modelu BPMN.
+\end{itemize}
+
+\subsection{Plan prac na kolejny okres}
+\begin{tabularx}{\textwidth}{@{}YlY@{}}\toprule
+Zadanie & Odpowiedzialni & Oczekiwany rezultat\\\midrule
+Unieważnienie starego tokenu Jiry i konfiguracja sekretów & Kacper & nowy token tylko w sekretach silnika\\
+Przebieg Design Handoff z prawdziwą Jirą & Hubert & zgłoszenia w Jirze utworzone przez proces\\
+Symulacja modeli w Camunda Modeler i zrzuty & Marek & wynik wpisany do dokumentacji\\
+Uzupełnienie dokumentacji i przeniesienie do szablonu instytutu & cały zespół & kompletna dokumentacja w PDF\\
+Wspólne repozytorium Git i nagranie wideo & cały zespół & materiały do oddania 22.12.2026\\\bottomrule
+\end{tabularx}
+
+\subsection{Wykorzystanie AI i materiałów zewnętrznych}
+\pole{AI:} asystent AI (Claude, Anthropic) jako pomoc w zadaniach z pkt \ref{sec:h1}--\ref{sec:m2}: przegląd modeli i wykrywanie błędów, pomoc przy projektowaniu modeli, pomoc przy pisaniu skryptów oraz pomoc przy roboczej wersji dokumentacji. Wyniki przejrzał zespół, a modele sprawdzono w Camunda Modeler. AI nie jest częścią opisywanego rozwiązania.
+\pole{Materiały zewnętrzne:} Camunda 8 Run 8.10.13 i Camunda Modeler; REST Connector Camundy; silnik FEEL Camundy 1.22.1 (Maven Central, licencja Apache 2.0) użyty wyłącznie do sprawdzenia wyrażeń; \texttt{bpmnlint} (licencja MIT); dokumentacja Jira Cloud REST API; źródła normatywne cytowane w dokumentacji (BPMN 2.0, RODO, WCAG 2.1, wytyczne sklepów).
+
+\subsection{Załączniki i aktualna wersja projektu}
+\pole{Repozytorium lub miejsce przechowywania materiałów:} \url{https://github.com/Kaboox/Projekt-inzynierski} oraz strona zespołu w Notion (Montownia).
+\pole{Wersja na koniec okresu:} \texttt{Sprint\_5\_fix.zip} (17.12.2026); repozytorium: commit \texttt{1e1e7a4} (05.12.2026).
+
+\smallskip
+\begin{tabularx}{\textwidth}{@{}llY@{}}\toprule
+Oznaczenie & Plik / odnośnik & Opis i powiązane zadanie\\\midrule
+Z1 & \texttt{Sprint\_5\_fix.zip}, folder \texttt{modele} & 12 modeli po poprawkach (pkt \ref{sec:h1}, \ref{sec:h2}, \ref{sec:k1}, \ref{sec:k2}, \ref{sec:m1})\\
+Z2 & \texttt{Raport\_walidacji.pdf} & metoda i wyniki walidacji, zestawienie usuniętych błędów (pkt \ref{sec:m2}, \ref{sec:h1}, \ref{sec:k1})\\
+Z3 & \texttt{testy\_camunda/wyniki\_wszystkie\_modele.json}, \texttt{zrzuty\_camunda} & wyniki 19 scenariuszy w Camunda 8 Run i zrzuty z Operate (pkt \ref{sec:m2})\\
+Z4 & \texttt{Dokumentacja\_draft.pdf} & robocza dokumentacja projektowa, rozdziały autorów (pkt \ref{sec:h1}, \ref{sec:k1}, \ref{sec:m1}, \ref{sec:m2})\\
+Z5 & \texttt{modele/JIRA.md}, \texttt{modele/Poziom\_3\_Hubert/formularze} & standard integracji z Jirą i formularze Design Handoff (pkt \ref{sec:k2}, \ref{sec:h2})\\
+Z6 & repozytorium, commity \texttt{9e590cd}, \texttt{8dd9ff6}, \texttt{1e1e7a4} & Poziom 2 (pkt \ref{sec:k1})\\\bottomrule
+\end{tabularx}
+\end{document}

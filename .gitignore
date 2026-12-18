@@ -1,0 +1,17 @@
+# Sekrety: tokeny Jiry i hasła tylko w zmiennych środowiskowych, nigdy w repo
+.env
+.env.*
+!.env.example
+*.secret
+
+# Python
+__pycache__/
+
+# LaTeX: pliki pośrednie (PDF-y zostają w repo)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Level3_MarekQA" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="466d981" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="Process_Level3_MarekQA" name="Poziom 3 - Testy Smoke i Manualne QA" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Otrzymano nową paczkę z CI/CD (Firebase/TestFlight)">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SmokeTest" name="Instalacja paczki i testy Smoke (Formularz)">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_SmokePass" name="Czy build przeszedł testy Smoke?" default="Flow_SmokeYes">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_SmokeYes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SmokeNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_JiraBlocker" name="Odrzucenie buildu i zgłoszenie Blocker w Jirze (POST Issue)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue&#34;" target="url" />
+          <zeebe:input source="={fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, summary: &#34;[Smoke Blocker] Awaria buildu: &#34; + buildVersion, description: smokeFailureLogs, issuetype: {name: &#34;Bug&#34;}}}" target="body" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_SmokeNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_EndSmokeFail</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_FunctionalTests" name="Testy funkcjonalne, płatności, ochrony danych i regresji (Formularz)">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_SmokeYes</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_HasDefects" name="Czy wykryto defekty blokujące?" default="Flow_DefectsNo">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_DefectsNo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_DefectsYes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_JiraBugReport" name="Rejestracja defektu w Jirze (POST Bug)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue&#34;" target="url" />
+          <zeebe:input source="={fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, summary: &#34;[QA Bug] Defekt funkcjonalny: &#34; + buildVersion, description: bugReportDetails, issuetype: {name: &#34;Bug&#34;}}}" target="body" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_DefectsYes</bpmn:incoming>
+      <bpmn:outgoing>Flow_EndDefects</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_QaAcceptance" name="Zatwierdzenie paczki i raport QA w Jirze (POST Comment)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue/&#34; + issueKey + &#34;/comment&#34;" target="url" />
+          <zeebe:input source="={body: &#34;[Camunda QA] QA Acceptance Report - paczka zatwierdzona: &#34; + qaSummaryNotes}" target="body" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_DefectsNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_EndAccepted</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_SmokeFail" name="Build odrzucony (Fast Fail)">
+      <bpmn:incoming>Flow_EndSmokeFail</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_DefectsFound" name="Zwrócono do poprawy w Jirze">
+      <bpmn:incoming>Flow_EndDefects</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Accepted" name="Paczka zatwierdzona do wydania">
+      <bpmn:incoming>Flow_EndAccepted</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SmokeTest" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SmokeTest" targetRef="Gateway_SmokePass" />
+    <bpmn:sequenceFlow id="Flow_SmokeYes" name="Tak" sourceRef="Gateway_SmokePass" targetRef="Task_FunctionalTests" />
+    <bpmn:sequenceFlow id="Flow_SmokeNo" name="Nie" sourceRef="Gateway_SmokePass" targetRef="Task_JiraBlocker">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= smokePassed = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_EndSmokeFail" sourceRef="Task_JiraBlocker" targetRef="EndEvent_SmokeFail" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_FunctionalTests" targetRef="Gateway_HasDefects" />
+    <bpmn:sequenceFlow id="Flow_DefectsNo" name="Nie" sourceRef="Gateway_HasDefects" targetRef="Task_QaAcceptance" />
+    <bpmn:sequenceFlow id="Flow_DefectsYes" name="Tak" sourceRef="Gateway_HasDefects" targetRef="Task_JiraBugReport">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= hasBlockingDefects = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_EndDefects" sourceRef="Task_JiraBugReport" targetRef="EndEvent_DefectsFound" />
+    <bpmn:sequenceFlow id="Flow_EndAccepted" sourceRef="Task_QaAcceptance" targetRef="EndEvent_Accepted" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_Level3_MarekQA">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="162" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="136" y="175" width="88" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SmokeTest_di" bpmnElement="Task_SmokeTest">
+        <dc:Bounds x="250" y="105" width="130" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SmokePass_di" bpmnElement="Gateway_SmokePass" isMarkerVisible="true">
+        <dc:Bounds x="435" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="418" y="75" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_JiraBlocker_di" bpmnElement="Task_JiraBlocker">
+        <dc:Bounds x="550" y="315" width="130" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FunctionalTests_di" bpmnElement="Task_FunctionalTests">
+        <dc:Bounds x="550" y="105" width="130" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_HasDefects_di" bpmnElement="Gateway_HasDefects" isMarkerVisible="true">
+        <dc:Bounds x="735" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="718" y="75" width="84" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_JiraBugReport_di" bpmnElement="Task_JiraBugReport">
+        <dc:Bounds x="925" y="245" width="130" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_QaAcceptance_di" bpmnElement="Task_QaAcceptance">
+        <dc:Bounds x="935" y="105" width="130" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_SmokeFail_di" bpmnElement="EndEvent_SmokeFail">
+        <dc:Bounds x="742" y="342" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="716" y="385" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_DefectsFound_di" bpmnElement="EndEvent_DefectsFound">
+        <dc:Bounds x="1132" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1106" y="315" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Accepted_di" bpmnElement="EndEvent_Accepted">
+        <dc:Bounds x="1132" y="132" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1106" y="175" width="88" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="198" y="150" />
+        <di:waypoint x="250" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="380" y="150" />
+        <di:waypoint x="435" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SmokeYes_di" bpmnElement="Flow_SmokeYes">
+        <di:waypoint x="485" y="150" />
+        <di:waypoint x="550" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="506" y="132" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SmokeNo_di" bpmnElement="Flow_SmokeNo">
+        <di:waypoint x="460" y="175" />
+        <di:waypoint x="460" y="360" />
+        <di:waypoint x="550" y="360" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="468" y="260" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EndSmokeFail_di" bpmnElement="Flow_EndSmokeFail">
+        <di:waypoint x="680" y="360" />
+        <di:waypoint x="742" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="680" y="150" />
+        <di:waypoint x="735" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DefectsNo_di" bpmnElement="Flow_DefectsNo">
+        <di:waypoint x="785" y="150" />
+        <di:waypoint x="935" y="150" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="849" y="132" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DefectsYes_di" bpmnElement="Flow_DefectsYes">
+        <di:waypoint x="760" y="175" />
+        <di:waypoint x="760" y="290" />
+        <di:waypoint x="925" y="290" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="768" y="225" width="24" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EndDefects_di" bpmnElement="Flow_EndDefects">
+        <di:waypoint x="1055" y="290" />
+        <di:waypoint x="1132" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EndAccepted_di" bpmnElement="Flow_EndAccepted">
+        <di:waypoint x="1065" y="150" />
+        <di:waypoint x="1132" y="150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

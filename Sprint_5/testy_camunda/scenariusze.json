@@ -1,0 +1,715 @@
+{
+ "UX": {
+  "plik": "Poziom_3_Hubert/poziom3_badania_ux.bpmn",
+  "scenariusze": [
+   {
+    "id": "UX-1",
+    "opis": "ścieżka główna",
+    "koniec": [
+     "Specyfikacja badawcza UX zatwierdzona"
+    ],
+    "dec": {
+     "Task_H_Synteza": [
+      {
+       "barieryJednoznaczne": true
+      }
+     ],
+     "Ev_H_Opinia": [
+      {
+       "msg": "OpiniaMedyczna",
+       "vars": {
+        "triazZgodny": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "UX-2",
+    "opis": "niejednoznaczne bariery i poprawka po triażu",
+    "koniec": [
+     "Specyfikacja badawcza UX zatwierdzona"
+    ],
+    "dec": {
+     "Task_H_Synteza": [
+      {
+       "barieryJednoznaczne": false
+      },
+      {
+       "barieryJednoznaczne": true
+      }
+     ],
+     "Ev_H_Opinia": [
+      {
+       "msg": "OpiniaMedyczna",
+       "vars": {
+        "triazZgodny": false
+       }
+      },
+      {
+       "msg": "OpiniaMedyczna",
+       "vars": {
+        "triazZgodny": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "UX-3",
+    "opis": "brak opinii w terminie, ponaglenie",
+    "test": true,
+    "koniec": [
+     "Specyfikacja badawcza UX zatwierdzona"
+    ],
+    "dec": {
+     "Task_H_Synteza": [
+      {
+       "barieryJednoznaczne": true
+      }
+     ],
+     "Ev_H_Opinia": [
+      "timer",
+      {
+       "msg": "OpiniaMedyczna",
+       "vars": {
+        "triazZgodny": true
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "DS": {
+  "plik": "Poziom_3_Hubert/poziom3_design_system_wcag.bpmn",
+  "scenariusze": [
+   {
+    "id": "DS-1",
+    "opis": "ścieżka główna",
+    "koniec": [
+     "Medyczny Design System zatwierdzony"
+    ],
+    "dec": {
+     "Ev_H_Audyt": [
+      {
+       "msg": "WynikAudytuWCAG",
+       "vars": {
+        "zgodnoscWCAG": true
+       }
+      }
+     ],
+     "Ev_H_CI": [
+      {
+       "msg": "RaportLinterowCI",
+       "vars": {
+        "linteryZaliczone": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "DS-2",
+    "opis": "błędy w audycie WCAG i w linterach",
+    "koniec": [
+     "Medyczny Design System zatwierdzony"
+    ],
+    "dec": {
+     "Ev_H_Audyt": [
+      {
+       "msg": "WynikAudytuWCAG",
+       "vars": {
+        "zgodnoscWCAG": false
+       }
+      },
+      {
+       "msg": "WynikAudytuWCAG",
+       "vars": {
+        "zgodnoscWCAG": true
+       }
+      }
+     ],
+     "Ev_H_CI": [
+      {
+       "msg": "RaportLinterowCI",
+       "vars": {
+        "linteryZaliczone": false
+       }
+      },
+      {
+       "msg": "RaportLinterowCI",
+       "vars": {
+        "linteryZaliczone": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "DS-3",
+    "opis": "brak audytu i raportu w terminie",
+    "test": true,
+    "koniec": [
+     "Medyczny Design System zatwierdzony"
+    ],
+    "dec": {
+     "Ev_H_Audyt": [
+      "timer",
+      {
+       "msg": "WynikAudytuWCAG",
+       "vars": {
+        "zgodnoscWCAG": true
+       }
+      }
+     ],
+     "Ev_H_CI": [
+      "timer",
+      {
+       "msg": "RaportLinterowCI",
+       "vars": {
+        "linteryZaliczone": true
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "HO": {
+  "plik": "Poziom_3_Hubert/poziom3_design_handoff.bpmn",
+  "scenariusze": [
+   {
+    "id": "HO-1",
+    "opis": "ścieżka główna",
+    "koniec": [
+     "Odbiór UI/UX zakończony, zgoda na Release QA"
+    ],
+    "dec": {
+     "Task_H_Kickoff": [
+      {
+       "stanySkrajneKompletne": true
+      }
+     ],
+     "Ev_H_Build": [
+      {
+       "msg": "BuildGotowy",
+       "vars": {}
+      }
+     ],
+     "Task_H_Inspekcja": [
+      {
+       "pixelPerfect": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "HO-2",
+    "opis": "braki w makietach i defekt w Design QA",
+    "koniec": [
+     "Odbiór UI/UX zakończony, zgoda na Release QA"
+    ],
+    "dec": {
+     "Task_H_Kickoff": [
+      {
+       "stanySkrajneKompletne": false
+      },
+      {
+       "stanySkrajneKompletne": true
+      }
+     ],
+     "Ev_H_Build": [
+      {
+       "msg": "BuildGotowy",
+       "vars": {}
+      }
+     ],
+     "Task_H_Inspekcja": [
+      {
+       "pixelPerfect": false
+      },
+      {
+       "pixelPerfect": true
+      }
+     ]
+    }
+   },
+   {
+    "id": "HO-3",
+    "opis": "brak buildu w terminie",
+    "test": true,
+    "koniec": [
+     "Odbiór UI/UX zakończony, zgoda na Release QA"
+    ],
+    "dec": {
+     "Task_H_Kickoff": [
+      {
+       "stanySkrajneKompletne": true
+      }
+     ],
+     "Ev_H_Build": [
+      "timer",
+      {
+       "msg": "BuildGotowy",
+       "vars": {}
+      }
+     ],
+     "Task_H_Inspekcja": [
+      {
+       "pixelPerfect": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "RL": {
+  "plik": "Poziom_3_Marek/poziom3_rejection_loop.bpmn",
+  "scenariusze": [
+   {
+    "id": "RL-1",
+    "opis": "błędne metadane, akceptacja",
+    "start": "OdrzucenieWydania",
+    "koniec": [
+     "Wydanie zaakceptowane – przejście do publikacji"
+    ],
+    "dec": {
+     "Task_Klasyfikacja": [
+      {
+       "przyczyna": "metadane"
+      }
+     ],
+     "Ev_Decyzja": [
+      {
+       "msg": "DecyzjaSklepu",
+       "vars": {
+        "wydanieZaakceptowane": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "RL-2",
+    "opis": "błąd w aplikacji, odwołanie, 3 odrzucenia i eskalacja",
+    "start": "OdrzucenieWydania",
+    "koniec": [
+     "Wydanie wstrzymane – eskalacja do zespołu"
+    ],
+    "dec": {
+     "Task_Klasyfikacja": [
+      {
+       "przyczyna": "blad"
+      },
+      {
+       "przyczyna": "odwolanie"
+      },
+      {
+       "przyczyna": "metadane"
+      },
+      {
+       "przyczyna": "odwolanie"
+      }
+     ],
+     "Task_Regresja": [
+      {
+       "regresjaZaliczona": false
+      },
+      {
+       "regresjaZaliczona": true
+      }
+     ],
+     "Ev_Odwolanie": [
+      {
+       "msg": "WynikOdwolania",
+       "vars": {
+        "odwolanieUwzglednione": false
+       }
+      },
+      {
+       "msg": "WynikOdwolania",
+       "vars": {
+        "odwolanieUwzglednione": true
+       }
+      }
+     ],
+     "Ev_Decyzja": [
+      {
+       "msg": "DecyzjaSklepu",
+       "vars": {
+        "wydanieZaakceptowane": false
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "RL-3",
+    "opis": "brak odpowiedzi sklepu w terminie",
+    "test": true,
+    "start": "OdrzucenieWydania",
+    "koniec": [
+     "Wydanie zaakceptowane – przejście do publikacji"
+    ],
+    "dec": {
+     "Task_Klasyfikacja": [
+      {
+       "przyczyna": "odwolanie"
+      }
+     ],
+     "Ev_Odwolanie": [
+      "timer",
+      {
+       "msg": "WynikOdwolania",
+       "vars": {
+        "odwolanieUwzglednione": true
+       }
+      }
+     ],
+     "Ev_Decyzja": [
+      "timer",
+      {
+       "msg": "DecyzjaSklepu",
+       "vars": {
+        "wydanieZaakceptowane": true
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "HF": {
+  "plik": "Poziom_3_Marek/poziom3_hotfix.bpmn",
+  "scenariusze": [
+   {
+    "id": "HF-1",
+    "opis": "awaria bez naruszenia danych",
+    "test": true,
+    "start": "AlertStabilnosci",
+    "vars": {
+     "crashFreeUsers": 99.9
+    },
+    "koniec": [
+     "Stabilność przywrócona, hotfix wdrożony"
+    ],
+    "dec": {
+     "Task_Triage": [
+      {
+       "wymagaHotfixa": true,
+       "naruszenieDanych": false
+      }
+     ],
+     "Ev_Sklep": [
+      {
+       "msg": "DecyzjaSklepuHotfix",
+       "vars": {
+        "hotfixZaakceptowany": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "HF-2",
+    "opis": "naruszenie danych i niepowodzenie na każdej bramce",
+    "test": true,
+    "start": "AlertStabilnosci",
+    "koniec": [
+     "Stabilność przywrócona, hotfix wdrożony"
+    ],
+    "dec": {
+     "Task_Triage": [
+      {
+       "wymagaHotfixa": true,
+       "naruszenieDanych": true
+      }
+     ],
+     "Task_CI": [
+      {
+       "bramkiZaliczone": false
+      },
+      {
+       "bramkiZaliczone": true
+      }
+     ],
+     "Task_Smoke": [
+      {
+       "smokeZaliczony": false
+      },
+      {
+       "smokeZaliczony": true
+      }
+     ],
+     "Ev_Sklep": [
+      "timer",
+      {
+       "msg": "DecyzjaSklepuHotfix",
+       "vars": {
+        "hotfixZaakceptowany": false
+       }
+      },
+      {
+       "msg": "DecyzjaSklepuHotfix",
+       "vars": {
+        "hotfixZaakceptowany": true
+       }
+      }
+     ],
+     "Task_Wznow": [
+      {
+       "crashFreeUsers": 95
+      },
+      {
+       "crashFreeUsers": 99.9
+      }
+     ]
+    }
+   },
+   {
+    "id": "HF-3",
+    "opis": "błąd bez potrzeby hotfixa",
+    "test": true,
+    "start": "AlertStabilnosci",
+    "koniec": [
+     "Błąd przekazany do zwykłego sprintu"
+    ],
+    "dec": {
+     "Task_Triage": [
+      {
+       "wymagaHotfixa": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "TL": {
+  "plik": "Poziom_3_Marek/poziom3_telemetria_crashlytics.bpmn",
+  "scenariusze": [
+   {
+    "id": "TL-1",
+    "opis": "dane w logach, potem wdrożenie do 100%",
+    "test": true,
+    "koniec": [
+     "Wdrożenie zakończone, wersja stabilna"
+    ],
+    "dec": {
+     "Task_Anonim": [
+      {
+       "telemetriaCzysta": false
+      },
+      {
+       "telemetriaCzysta": true
+      }
+     ],
+     "Task_Porcja": [
+      {
+       "procentWdrozenia": 10
+      },
+      {
+       "procentWdrozenia": 100
+      }
+     ],
+     "Task_Metryki": [
+      {
+       "crashFreeUsers": 99.8
+      }
+     ]
+    }
+   },
+   {
+    "id": "TL-2",
+    "opis": "spadek stabilności",
+    "test": true,
+    "koniec": [
+     "Przekazano do procedury Hotfix"
+    ],
+    "dec": {
+     "Task_Anonim": [
+      {
+       "telemetriaCzysta": true
+      }
+     ],
+     "Task_Porcja": [
+      {
+       "procentWdrozenia": 10
+      }
+     ],
+     "Task_Metryki": [
+      {
+       "crashFreeUsers": 96
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "L2": {
+  "plik": "Poziom_2/poziom2_pelen_przeplyw.bpmn",
+  "scenariusze": [
+   {
+    "id": "L2-1",
+    "opis": "ścieżka główna",
+    "vars": {
+     "specyfikacjaKompletna": true,
+     "hipotezyPotwierdzone": true,
+     "stabilnoscAkceptowalna": true,
+     "certyfikacjaZaliczona": true,
+     "metadanePoprawne": true,
+     "uiZgodne": true,
+     "bledyBlokujace": false,
+     "handoffZaakceptowany": true,
+     "standardySpelnione": true,
+     "uzytecznoscZaakceptowana": true,
+     "makietyZatwierdzone": true,
+     "ciZaliczony": true,
+     "codeReviewZaakceptowane": true
+    },
+    "koniec": [
+     "Aplikacja opublikowana i dostępna dla użytkowników końcowych"
+    ]
+   },
+   {
+    "id": "L2-2",
+    "opis": "jedno niepowodzenie na każdej bramce",
+    "vars": {
+     "specyfikacjaKompletna": true,
+     "hipotezyPotwierdzone": true,
+     "stabilnoscAkceptowalna": true,
+     "certyfikacjaZaliczona": true,
+     "metadanePoprawne": true,
+     "uiZgodne": true,
+     "bledyBlokujace": false,
+     "handoffZaakceptowany": true,
+     "standardySpelnione": true,
+     "uzytecznoscZaakceptowana": true,
+     "makietyZatwierdzone": true,
+     "ciZaliczony": true,
+     "codeReviewZaakceptowane": true
+    },
+    "koniec": [
+     "Aplikacja opublikowana i dostępna dla użytkowników końcowych"
+    ],
+    "dec": {
+     "Activity_05fdtd3": [
+      {
+       "specyfikacjaKompletna": false
+      },
+      {
+       "specyfikacjaKompletna": true
+      }
+     ],
+     "Task_SynthesizeData": [
+      {
+       "hipotezyPotwierdzone": false
+      },
+      {
+       "hipotezyPotwierdzone": true
+      }
+     ],
+     "Task_Review": [
+      {
+       "makietyZatwierdzone": false
+      },
+      {
+       "makietyZatwierdzone": true
+      }
+     ],
+     "Task_AnalyzeResults": [
+      {
+       "uzytecznoscZaakceptowana": false
+      },
+      {
+       "uzytecznoscZaakceptowana": true
+      }
+     ],
+     "Task_AuditAccessibility": [
+      {
+       "standardySpelnione": false
+      },
+      {
+       "standardySpelnione": true
+      }
+     ],
+     "Task_FeasibilityReview": [
+      {
+       "handoffZaakceptowany": false
+      },
+      {
+       "handoffZaakceptowany": true
+      }
+     ],
+     "Activity_02gsgve": [
+      {
+       "codeReviewZaakceptowane": false
+      },
+      {
+       "codeReviewZaakceptowane": true
+      }
+     ],
+     "Task_WykonanieTestow": [
+      {
+       "bledyBlokujace": true
+      },
+      {
+       "bledyBlokujace": false
+      }
+     ],
+     "Task_InspectApp": [
+      {
+       "uiZgodne": true
+      },
+      {
+       "uiZgodne": false
+      },
+      {
+       "uiZgodne": true
+      }
+     ],
+     "Task_AudytUI": [
+      {
+       "uiZgodne": false
+      },
+      {
+       "uiZgodne": true
+      }
+     ],
+     "Task_WprowadzenieMetadanych": [
+      {
+       "metadanePoprawne": false
+      },
+      {
+       "metadanePoprawne": true
+      }
+     ],
+     "Task_MonitoringStatusu": [
+      {
+       "certyfikacjaZaliczona": false
+      },
+      {
+       "certyfikacjaZaliczona": true
+      }
+     ],
+     "Task_MonitoringCrashlytics": [
+      {
+       "stabilnoscAkceptowalna": false
+      },
+      {
+       "stabilnoscAkceptowalna": true
+      }
+     ],
+     "Activity_0knqasx": [
+      {
+       "ciZaliczony": false
+      },
+      {
+       "ciZaliczony": true
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

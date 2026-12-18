@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{report}
+\input{wspolne}
+\begin{document}
+\begin{titlepage}\centering
+{\large Uniwersytet Komisji Edukacji Narodowej w Krakowie\\Instytut Bezpieczeństwa i Informatyki\par}
+\vspace{4mm}Kierunek: Informatyka, rok akademicki 2026/2027\par
+\vfill{\Large Projekt inżynierski -- dokumentacja techniczna\par}\vspace{8mm}
+{\LARGE\bfseries Opracowanie modeli BPMN dla procesów projektu tworzenia aplikacji mobilnej systemu rezerwacji wizyt medycznych i telemedycyny\par}
+\vspace{12mm}{\large Hubert Jedliński\\Kacper Śmietana\\Marek Rychwa\par}
+\vspace{8mm}Prowadzący: dr inż. Anna Renata Kiełbus, mgr inż. Janusz Mazur\par
+\vfill Wersja robocza, 18 grudnia 2026\par
+\end{titlepage}
+\tableofcontents
+\chapter{Wprowadzenie}
+\section{Problem i cel}
+Aplikacja do rezerwacji wizyt i teleporad przetwarza dane o zdrowiu, a korzystają z niej także osoby starsze i przewlekle chore. Błąd w procesie wytwórczym, na przykład wydanie bez odbioru dostępności albo opóźniona reakcja na awarię, uderza bezpośrednio w pacjenta.
+
+Celem projektu jest opracowanie zweryfikowanych syntaktycznie i semantycznie modeli BPMN 2.0, które opisują pełny cykl wytwórczy takiej aplikacji: od badań potrzeb, przez projekt i implementację, po publikację i utrzymanie.
+\section{Zakres i wyłączenia}
+Zakres obejmuje trzy poziomy dekompozycji, walidację przepływu tokenów, niniejszą dokumentację oraz nagranie demonstracyjne. Projekt nie obejmuje kodu produkcyjnego samej aplikacji mobilnej.
+\section{Podział odpowiedzialności}
+Zakresy wynikają z Karty Projektu.
+\begin{table}[H]\centering\small\caption{Zakres odpowiedzialności według Karty Projektu}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Osoba & Zakres modeli\\\midrule
+Hubert Jedliński & Poziom 1 (Value Chain); Poziomy 2 i 3 w obszarze UX/UI: badania UX, Design System z WCAG 2.1 AA, Design Handoff i Design QA\\\addlinespace
+Kacper Śmietana & Poziom 2 (Scrumban Sprint Cycle); Poziom 3: pobranie zgłoszenia z Jiry, potok CI/CD i DevSecOps\\\addlinespace
+Marek Rychwa & Poziom 3: testy QA i bezpieczeństwo; Rejection Loop, Hotfix i utrzymanie\\\bottomrule
+\end{tabularx}\end{table}
+Wkład poszczególnych osób w sprintach 4 i 5, zgodnie z raportami okresowymi:
+\begin{itemize}
+\item \textbf{Hubert Jedliński:} modele Poziomu 3 UX/UI (Badania UX, Design System i WCAG, Design Handoff i Design QA) oraz wykonywalna wersja Design Handoff z integracją z Jirą; poprawki Poziomu 1 i modeli UX po walidacji, przejście Design Handoff na REST Connector i formularze zadań.
+\item \textbf{Kacper Śmietana:} model pobrania zgłoszenia z Jiry i potok CI/CD z DevSecOps; poprawki Poziomu 2 i potoku CI/CD po walidacji, jednolity standard integracji z Jirą (sekrety silnika).
+\item \textbf{Marek Rychwa:} model testów smoke, funkcjonalnych i manualnych z rejestracją wyników w Jirze; modele Rejection Loop, Telemetria i Hotfix oraz walidacja wszystkich modeli i raport walidacji.
+\end{itemize}
+\chapter{Stan techniki}
+\section{BPMN 2.0}
+BPMN 2.0 jest standardem Object Management Group~\cite{omg}, przyjętym także jako norma ISO/IEC 19510~\cite{iso}. Ma notację graficzną i format wymiany XML, więc ten sam plik może służyć do rozmowy z zespołem i do wykonania w silniku procesowym. Diagramy czynności UML i schematy blokowe opisują podobne przepływy, ale BPMN ma gotowe elementy dla komunikatów między uczestnikami, limitów czasu i obsługi błędów. W tym projekcie są one potrzebne w każdym modelu Poziomu 3.
+\section{Poprawność modeli procesów}
+Poprawny składniowo diagram może się zakleszczyć albo nigdy nie zakończyć. Formalnym punktem odniesienia jest własność \emph{soundness} zdefiniowana dla sieci przepływu pracy (workflow nets)~\cite{aalst}: proces zawsze może się zakończyć, po zakończeniu nie zostają w nim tokeny i każdy krok jest wykonalny. Dijkman, Dumas i Ouyang pokazali, jak odwzorować BPMN na sieci Petriego, aby takie własności sprawdzać automatycznie~\cite{dijkman}. Projekt stosuje to samo kryterium, badając bezpośrednio przestrzeń stanów modelu (rozdział~\ref{ch:wal}).
+\section{Scrumban i potok CI/CD}
+Scrumban łączy iteracje Scruma z ciągłym przepływem i tablicą Kanban~\cite{ladas}. Dla modeli oznacza to, że poprawki wracają do backlogu, a nie do osobnego procesu naprawczego. Potok CI/CD uzupełniono o bramki DevSecOps: statyczną analizę kodu i audyt zależności przed podpisaniem paczki.
+\section{Wymagania regulacyjne i dostępność}
+\begin{itemize}
+\item \textbf{RODO.} Dane o zdrowiu są szczególną kategorią danych (art.~9). Naruszenie zgłasza się organowi nadzorczemu bez zbędnej zwłoki, w miarę możliwości do 72 godzin od jego stwierdzenia (art.~33)~\cite{rodo}.
+\item \textbf{WCAG 2.1 AA.} Kryterium 1.4.3 wymaga kontrastu co najmniej 4,5:1 dla zwykłego tekstu~\cite{wcag}. Przyjęty w projekcie minimalny rozmiar pola dotyku 48$\times$48~dp pochodzi z wytycznych Androida~\cite{android}, a nie z poziomu AA WCAG 2.1.
+\item \textbf{Sklepy z aplikacjami.} Wydanie przechodzi recenzję, a deklaracje prywatności muszą odpowiadać faktycznemu przetwarzaniu danych. Oba sklepy pozwalają udostępniać wersję stopniowo i przerwać ten proces~\cite{play,apple}.
+\end{itemize}
+\chapter{Architektura modeli}
+\section{Trzy poziomy}
+\begin{description}
+\item[Poziom 1 (makro)] Łańcuch wartości w trzech torach: UX/UI, development, QA. Każdy krok jest podprocesem.
+\item[Poziom 2 (mezo)] Pełny przepływ operacyjny na jednym diagramie, z bramkami decyzyjnymi i synchronizacją torów.
+\item[Poziom 3 (mikro)] Osobne procedury wykonywane przez jedną rolę lub dwie współpracujące.
+\end{description}
+\begin{table}[H]\centering\small\caption{Powiązanie modeli Poziomu 3 z poziomami wyższymi}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Model Poziomu 3 & Miejsce w Poziomach 1 i 2\\\midrule
+Badania UX & Badania użytkowników i analiza wymagań\\
+Design System i WCAG & Projektowanie interfejsu wizualnego i Design System\\
+Design Handoff i Design QA & Przekazanie do wdrożenia oraz nadzór autorski\\
+Pobranie zgłoszenia z Jiry & Pobranie i analiza zadań z backlogu\\
+Potok CI/CD i DevSecOps & Od implementacji do dystrybucji paczki\\
+Testy smoke i manualne & Testy funkcjonalne i smoke\\
+Rejection Loop & Odrzucenie przez sklep (Store Rejection)\\
+Telemetria Crashlytics & Stopniowe wydanie i monitoring stabilności\\
+Hotfix Pipeline & Spadek stabilności (Halt Rollout)\\\bottomrule
+\end{tabularx}\end{table}
+\section{Poziom 1}
+Proces ma jeden początek: zgłoszoną potrzebę biznesową. Po przekazaniu specyfikacji zadania trafiają do backlogu, a gotowa paczka jest sprawdzana równolegle przez QA i Design QA. Bramka AND czeka na oba wyniki, dzięki czemu wydanie bez odbioru wizualnego nie jest możliwe. Niepowodzenia w podprocesach są zdarzeniami błędu, które kierują build z powrotem do backlogu. Wyjątkiem są błędne metadane: nie wymagają nowego buildu, więc wraca się tylko do ich przygotowania.
+\section{Poziom 2}
+Poziom 2 rozwija te same trzy tory do 56 zadań użytkownika i 9 zadań automatycznych. Najważniejszy fragment to synchronizacja QA i Design QA (rysunek~\ref{fig:l2d}).
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{L2_detal}\caption{Poziom 2, fragment: synchronizacja QA i Design QA przed wspólną decyzją}\label{fig:l2d}\end{figure}
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{L1}\caption{Poziom 1: cykl życia aplikacji mobilnej}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{L2}\caption{Poziom 2: pełny przepływ, widok poglądowy (czytelna wersja w pliku \texttt{.bpmn})}\end{figure}
+\end{landscape}
+\chapter{Poziom 3: procesy UX/UI}
+\section{Badania UX pacjentów}
+Proces prowadzi od zgłoszenia potrzeby do zatwierdzonych User Stories w backlogu.
+\begin{itemize}
+\item \textbf{Czy bariery są jednoznaczne?} Persony oparte na sprzecznych danych utrwaliłyby błąd w całym projekcie. Przy niejednoznacznym wyniku próba jest pogłębiana o seniorów, do których najtrudniej dotrzeć, i wracają wywiady.
+\item \textbf{Czy ścieżka spełnia wymagania triażu i RODO?} Projektant nie może sam ocenić bezpieczeństwa medycznego. Odpowiedź negatywna wraca do korekty wywiadu objawowego, w tym ostrzeżeń o numerze 112.
+\item \textbf{Limit 5 dni na opinię.} Bez niego brak odpowiedzi konsultanta zatrzymałby proces na stałe.
+\end{itemize}
+\section{Design System i WCAG 2.1 AA}
+\begin{itemize}
+\item \textbf{Czy makiety są zgodne z WCAG 2.1 AA?} Audyt wykonuje inna osoba niż autor makiet. Biblioteka jest publikowana dopiero po wyniku pozytywnym, więc błąd nie rozchodzi się na kolejne ekrany.
+\item \textbf{Czy raport linterów jest bez błędów?} Drugi punkt kontrolny dotyczy już kodu. Wykrywa różnice, które powstały przy przenoszeniu tokenów do aplikacji.
+\end{itemize}
+\section{Design Handoff i Design QA}
+\begin{itemize}
+\item \textbf{Czy makiety pokrywają stany skrajne?} Pusty ekran, brak sieci i długie teksty uzupełnia się przed wystawieniem zadań, zanim powstanie kod.
+\item \textbf{Czy implementacja jest zgodna z makietami?} Defekt jest rejestrowany, naprawiany przez dewelopera i sprawdzany na nowym buildzie.
+\end{itemize}
+\section{Wersja wykonywalna z integracją Jira}
+Dla Design Handoff powstała dodatkowo wersja wdrożona w Camunda 8 Run. Zadania automatyczne korzystają z wbudowanego w Camundę REST Connectora: zakładają epik i zadania, rejestrują defekty z linkami do zrzutów ekranu i dodają protokół odbioru w Jira Cloud. Dane dostępowe do Jiry są sekretami silnika, a nie zmiennymi procesu, więc nie są widoczne w Operate. W ten sam sposób z Jirą łączą się modele pobrania zgłoszenia i testów smoke. Wersja ta służy do demonstracji: po odrzuceniu kończy proces, a eksport tokenów jest w niej tylko odnotowywany komentarzem. Pełne pętle poprawek ma model z tego rozdziału. Konfiguracja sekretów jest opisana w pliku \texttt{modele/JIRA.md}.
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=70mm,keepaspectratio]{UX_a}\par\medskip\includegraphics[width=\linewidth,height=70mm,keepaspectratio]{UX_b}\caption{Badania UX (część lewa i prawa)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=72mm,keepaspectratio]{DS_a}\par\medskip\includegraphics[width=\linewidth,height=72mm,keepaspectratio]{DS_b}\caption{Design System i WCAG 2.1 AA (część lewa i prawa)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=73mm,keepaspectratio]{HO_a}\par\medskip\includegraphics[width=\linewidth,height=73mm,keepaspectratio]{HO_b}\caption{Design Handoff i Design QA (część lewa i prawa)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=140mm,keepaspectratio]{HJ}\caption{Design Handoff: wersja wykonywalna z integracją Jira}\end{figure}
+\end{landscape}
+\chapter{Poziom 3: development i QA}
+\section{Pobranie zgłoszenia z Jiry}
+Proces pobiera zgłoszenie przez API Jiry. Bramka \emph{Czy specyfikacja jest kompletna?} decyduje, czy zadanie przechodzi do realizacji, czy wraca z komentarzem o brakach.
+\section{Potok CI/CD i DevSecOps}
+\begin{itemize}
+\item \textbf{Czy testy i kompilacja przeszły pomyślnie?} Analiza bezpieczeństwa kodu, który się nie kompiluje, byłaby stratą czasu, dlatego ta bramka jest pierwsza.
+\item \textbf{Quality Gate bezpieczeństwa.} Klucze do podpisania paczki są pobierane dopiero po analizie SAST i audycie zależności. Niezweryfikowany kod nie dostaje więc podpisu produkcyjnego.
+\end{itemize}
+\section{Testy smoke i manualne}
+Szybki test smoke odrzuca niestabilną paczkę przed dłuższymi testami rezerwacji, płatności i ochrony danych. Druga bramka rozdziela defekty blokujące od paczki gotowej do wydania.
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=140mm,keepaspectratio]{CI}\caption{Potok CI/CD i DevSecOps}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=66mm,keepaspectratio]{KJ}\par\medskip\includegraphics[width=\linewidth,height=70mm,keepaspectratio]{QA}\caption{Pobranie zgłoszenia z Jiry (góra) oraz testy smoke i manualne (dół)}\end{figure}
+\end{landscape}
+\chapter{Poziom 3: procedury wyjątkowe}
+\section{App Store Rejection Loop}
+Proces zaczyna się komunikatem ze sklepu o odrzuceniu wydania.
+\begin{itemize}
+\item \textbf{Jaka jest przyczyna odrzucenia?} Każda z trzech przyczyn ma inny koszt. Błędne metadane nie wymagają nowego buildu, błąd w aplikacji wymaga poprawki i regresji, a decyzja niezasadna odwołania.
+\item \textbf{Czy regresja zaliczona?} Poprawka robiona pod presją czasu nie może osłabić ochrony danych medycznych.
+\item \textbf{Czy wykorzystano 3 próby?} Licznik \texttt{numerProby} ogranicza pętlę. Po trzeciej nieudanej próbie wydanie jest wstrzymywane i eskalowane. Próg jest decyzją projektową.
+\item \textbf{Limity 3 i 7 dni.} Po ich upływie Release Operations kontaktuje się ze sklepem i proces czeka dalej.
+\end{itemize}
+\section{Telemetria Crashlytics}
+Wersja trafia do kolejnych grup użytkowników. Po każdym zwiększeniu zasięgu następuje 24-godzinne okno obserwacji.
+\begin{itemize}
+\item \textbf{Czy telemetria jest wolna od danych pacjentów?} Logi awarii trafiają do zewnętrznej usługi, dlatego kontrola odbywa się przed udostępnieniem wersji.
+\item \textbf{Czy Crash-Free Users $\geqslant$ 99\%?} Próg jest taki sam jak na Poziomach 1 i 2. Niższa wartość wstrzymuje wdrażanie i uruchamia procedurę Hotfix.
+\end{itemize}
+Wstrzymanie w Google Play sprawia, że wersji nie dostają kolejni użytkownicy, ale osoby, które już ją mają, na niej pozostają~\cite{play}. Samo wstrzymanie nie naprawia więc problemu i potrzebny jest hotfix.
+\section{Hotfix Pipeline}
+\begin{itemize}
+\item \textbf{Czy awaria wymaga hotfixa?} Skrócona ścieżka niesie większe ryzyko, dlatego mniej pilne błędy trafiają do zwykłego sprintu.
+\item \textbf{Rozdzielenie AND.} Ocena naruszenia danych biegnie równolegle z naprawą. Termin z art.~33 RODO nie może czekać na poprawkę, a poprawka na formalności. Raport poawaryjny powstaje po zakończeniu obu ścieżek.
+\item \textbf{Bramki jakości, smoke testu i decyzji sklepu.} Skrócony potok zachowuje testy, SAST i podpisanie paczki. Niepowodzenie na dowolnym etapie wraca do poprawki.
+\item \textbf{Czy Crash-Free Users $\geqslant$ 99\%?} Jeżeli hotfix nie przywrócił stabilności, wdrażanie jest ponownie wstrzymywane przed kolejną poprawką.
+\item \textbf{Scalenie do gałęzi głównej.} Bez tego kroku błąd wróciłby w następnym zwykłym wydaniu.
+\end{itemize}
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{RL_a}\caption{App Store Rejection Loop, część lewa}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{RL_b}\caption{App Store Rejection Loop, część prawa}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{TL}\caption{Telemetria stabilności Crashlytics}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{HF_a}\caption{Hotfix Pipeline, część lewa}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{HF_b}\caption{Hotfix Pipeline, część prawa}\end{figure}
+\end{landscape}
+\chapter{Walidacja modeli}\label{ch:wal}
+\section{Metoda}
+Składnię sprawdzono regułami \texttt{bpmnlint:recommended}. Przepływ tokenów zbadano skryptem, który przechodzi wszystkie osiągalne stany modelu. Model jest poprawny, gdy nie ma zakleszczeń, z każdego stanu można dojść do końca, każdy element jest wykonalny, tokeny się nie mnożą i każde zdarzenie błędu jest obsłużone. Szczegóły, testy skryptu i ograniczenia opisuje osobny \emph{Raport walidacji modeli BPMN}.
+\section{Wyniki}
+Wszystkie modele po poprawkach są poprawne (tabela~\ref{tab:wal}). Tabela~\ref{tab:bledy} zestawia usunięte błędy.
+\tabwalidacja
+\tabbledy
+Najważniejszy wniosek dotyczy Poziomu 2. Model wejściowy nie miał żadnego błędu składni, ale każdy powrót z QA do backlogu tworzył dodatkową instancję Design QA. Wykryła to dopiero analiza przepływu tokenów.
+
+\section{Wykonanie w silniku Camunda 8}
+Siedem modeli wykonywalnych uruchomiono w Camunda 8 Run 8.10.13 (tabela~\ref{tab:cam}). Scenariusze obejmują ścieżkę główną, niepowodzenie na każdej bramce i przekroczenie limitów czasu. Przebieg Design Handoff z pętlami poprawek pokazuje rysunek~\ref{fig:cam}.
+\tabcamunda
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{z_HO}\caption{Camunda Operate: Design Handoff z brakami w makietach i defektem w Design QA. Kolor niebieski oznacza przebytą ścieżkę.}\label{fig:cam}\end{figure}
+Wszystkie 12 modeli otwarto w aplikacji Camunda Modeler 5.54.0 z platformą Camunda 8 (tabela~\ref{tab:modeler}, rysunek~\ref{fig:modeler}). Modeler nie zgłasza błędów w żadnym modelu wykonywalnym. Jedyny błąd w Poziomie 1 i potoku CI/CD wynika z tego, że są to modele opisowe, nieprzeznaczone do wdrożenia. Ostrzeżenia dotyczą zadań użytkownika bez formularzy oraz starszego zapisu sekretów Jiry. Wbudowana symulacja tokenów nie jest w tej wersji dostępna dla diagramów Camunda 8, dlatego przepływ tokenów sprawdzono skryptem (tabela~\ref{tab:wal}) i wykonaniem w silniku. Zrzuty wszystkich modeli z Modelera są w folderze \texttt{zrzuty\_modeler}.
+\tabmodeler
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{z_MOD}\caption{Camunda Modeler 5.54.0: Design Handoff, platforma Camunda 8.10, 0 błędów.}\label{fig:modeler}\end{figure}
+\chapter{Ocena ryzyka}
+Prawdopodobieństwo (P) i skutek (S) oceniono w skali 1--3; ryzyko R jest ich iloczynem. Oceny są propozycją do zatwierdzenia przez zespół.
+\begin{table}[H]\centering\small\caption{Ryzyka procesu wytwórczego i ich obsługa w modelach}
+\begin{tabularx}{\textwidth}{@{}YcccY@{}}\toprule
+Ryzyko & P & S & R & Element modelu, który je ogranicza\\\midrule
+Odrzucenie wydania przez sklep & 3 & 2 & 6 & Kontrola metadanych przed wysłaniem; Rejection Loop z limitem prób\\\addlinespace
+Awaria produkcyjna blokująca dostęp do wizyt & 2 & 3 & 6 & Stopniowe wdrażanie, okno 24 h, próg Crash-Free, Hotfix\\\addlinespace
+Wyciek danych o zdrowiu lub kluczy API & 2 & 3 & 6 & SAST i audyt zależności; kontrola telemetrii; ścieżka IOD w Hotfix\\\addlinespace
+Interfejs niedostępny dla seniorów i osób z niepełnosprawnościami & 2 & 3 & 6 & Badania z grupą 65+, audyt WCAG, lintery w CI\\\addlinespace
+Błędna ścieżka wywiadu objawowego & 1 & 3 & 3 & Weryfikacja konsultanta medycznego przed User Stories\\\addlinespace
+Opóźnienie przez brak odpowiedzi innego uczestnika & 3 & 1 & 3 & Timery z ponagleniem przy oczekiwaniu na komunikat\\\addlinespace
+Wydanie bez odbioru wizualnego & 2 & 2 & 4 & Bramka AND łącząca QA i Design QA\\\bottomrule
+\end{tabularx}\end{table}
+\chapter{Narzędzia}
+Camunda Modeler i Camunda 8 Run (modelowanie i wykonanie), Jira Cloud (integracja przez REST Connector), bpmnlint i bpmn-js (kontrola składni i rysunki), Python (analiza przepływu tokenów), \LaTeX{} (dokumentacja). Repozytorium: \url{https://github.com/Kaboox/Projekt-inzynierski}
+\chapter{Podsumowanie}
+Powstał spójny zestaw 12 modeli na trzech poziomach, w tym brakujące procedury wyjątkowe. Wszystkie przechodzą kontrolę składni i przepływu tokenów, a siedem wykonano w silniku Camunda 8. Do zakończenia projektu pozostają: symulacja w Camunda Modeler, uwagi prowadzących, nagranie wideo i przeniesienie tekstu do szablonu instytutowego.
+\begin{thebibliography}{99}
+\bibitem{omg} Object Management Group, \emph{Business Process Model and Notation (BPMN), Version 2.0.2}, 2013. \url{https://www.omg.org/spec/BPMN/2.0.2/}
+\bibitem{iso} ISO/IEC 19510:2013, \emph{Information technology -- Object Management Group Business Process Model and Notation}.
+\bibitem{aalst} W.~M.~P. van der Aalst, \emph{The Application of Petri Nets to Workflow Management}, Journal of Circuits, Systems and Computers, 8(1), 1998, s.~21--66.
+\bibitem{dijkman} R.~M. Dijkman, M. Dumas, C. Ouyang, \emph{Semantics and analysis of business process models in BPMN}, Information and Software Technology, 50(12), 2008, s.~1281--1294.
+\bibitem{ladas} C. Ladas, \emph{Scrumban: Essays on Kanban Systems for Lean Software Development}, Modus Cooperandi Press, 2009.
+\bibitem{rodo} Rozporządzenie Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO), art.~9 i 33.
+\bibitem{wcag} W3C, \emph{Web Content Accessibility Guidelines (WCAG) 2.1}, 2018. \url{https://www.w3.org/TR/WCAG21/}
+\bibitem{android} Google, \emph{Android Accessibility Help: Touch target size}. \url{https://support.google.com/accessibility/android/answer/7101858}
+\bibitem{play} Google, \emph{Play Console Help: Release app updates with staged rollouts}. \url{https://support.google.com/googleplay/android-developer/answer/6346149}
+\bibitem{apple} Apple, \emph{App Store Connect Help: Release a version update in phases}. \url{https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases}
+\end{thebibliography}
+\appendix
+\chapter{Macierz RACI}
+Propozycja zgodna z podziałem ról z Karty Projektu, do zatwierdzenia przez zespół. R: wykonuje, A: odpowiada za wynik, C: konsultuje, I: jest informowany.
+\begin{table}[H]\centering\small\caption{Macierz RACI}
+\begin{tabularx}{\textwidth}{@{}Yccc@{}}\toprule
+Obszar & Hubert & Kacper & Marek\\\midrule
+Poziom 1 (Value Chain) & A/R & C & C\\
+Badania UX & A/R & I & I\\
+Design System i WCAG 2.1 AA & A/R & C & R (audyt)\\
+Design Handoff i Design QA & A/R & R (naprawa) & C\\
+Scrumban, pobranie zgłoszeń & C & A/R & I\\
+Potok CI/CD i DevSecOps & I & A/R & C\\
+Testy smoke i manualne & C & C & A/R\\
+Publikacja i Rejection Loop & C & R (poprawki) & A/R\\
+Telemetria i Hotfix & I & R (poprawki) & A/R\\
+Walidacja modeli & R & R & R\\
+Dokumentacja i wideo & R & R & R\\\bottomrule
+\end{tabularx}\end{table}
+\end{document}

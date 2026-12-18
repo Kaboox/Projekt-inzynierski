@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Process_Telemetria" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collab_Process_Telemetria">
+    <bpmn:participant id="Pool_Main" name="Telemetria stabilności i stopniowe wdrażanie – Crashlytics (Poziom 3)" processRef="Process_Telemetria"/>
+    <bpmn:participant id="Pool_B0" name="Procedura wydania awaryjnego (Hotfix Pipeline)"/>
+    <bpmn:messageFlow id="MF_1" name="Alert o spadku stabilności" sourceRef="Task_Alert" targetRef="Pool_B0"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Telemetria" name="Telemetria stabilności Crashlytics (Poziom 3)" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_0" name="Release Operations (Marek)">
+        <bpmn:flowNodeRef>Start_Wydanie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Anonim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Anonim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Maska</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Pelne</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Raport</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_OK</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="Automat telemetrii i wdrażania">
+        <bpmn:flowNodeRef>Task_Porcja</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Tim_Okno</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Metryki</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Prog</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Halt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Alert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Hotfix</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Wydanie" name="Wydanie zaakceptowane przez sklepy">
+      <bpmn:outgoing>Flow_01_Start_Wydanie_Task_Anonim</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Anonim" name="Kontrola, czy telemetria nie zawiera danych medycznych">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01_Start_Wydanie_Task_Anonim</bpmn:incoming>
+      <bpmn:incoming>Flow_04_Task_Maska_Task_Anonim</bpmn:incoming>
+      <bpmn:outgoing>Flow_02_Task_Anonim_Gw_Anonim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Anonim" name="Czy telemetria jest wolna od danych pacjentów?" default="Flow_05_Gw_Anonim_Task_Porcja">
+      <bpmn:incoming>Flow_02_Task_Anonim_Gw_Anonim</bpmn:incoming>
+      <bpmn:outgoing>Flow_03_Gw_Anonim_Task_Maska</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05_Gw_Anonim_Task_Porcja</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Maska" name="Usunięcie danych z logów i zdarzeń">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_03_Gw_Anonim_Task_Maska</bpmn:incoming>
+      <bpmn:outgoing>Flow_04_Task_Maska_Task_Anonim</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Porcja" name="Udostępnienie wersji kolejnej grupie użytkowników">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-increase-rollout" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_05_Gw_Anonim_Task_Porcja</bpmn:incoming>
+      <bpmn:incoming>Flow_12_Gw_Pelne_Task_Porcja</bpmn:incoming>
+      <bpmn:outgoing>Flow_06_Task_Porcja_Tim_Okno</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="Tim_Okno" name="Okno obserwacji 24 h">
+      <bpmn:incoming>Flow_06_Task_Porcja_Tim_Okno</bpmn:incoming>
+      <bpmn:outgoing>Flow_07_Tim_Okno_Task_Metryki</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Tim_Okno_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT24H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_Metryki" name="Pobranie wskaźników Crash-Free Users i ANR">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="crashlytics-metrics" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_07_Tim_Okno_Task_Metryki</bpmn:incoming>
+      <bpmn:outgoing>Flow_08_Task_Metryki_Gw_Prog</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_Prog" name="Czy Crash-Free Users ≥ 99%?" default="Flow_09_Gw_Prog_Gw_Pelne">
+      <bpmn:incoming>Flow_08_Task_Metryki_Gw_Prog</bpmn:incoming>
+      <bpmn:outgoing>Flow_09_Gw_Prog_Gw_Pelne</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10_Gw_Prog_Task_Halt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gw_Pelne" name="Czy wersję ma 100% użytkowników?" default="Flow_12_Gw_Pelne_Task_Porcja">
+      <bpmn:incoming>Flow_09_Gw_Prog_Gw_Pelne</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Gw_Pelne_Task_Raport</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12_Gw_Pelne_Task_Porcja</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_Raport" name="Archiwizacja raportu stabilności">
+      <bpmn:extensionElements>
+        <zeebe:userTask/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11_Gw_Pelne_Task_Raport</bpmn:incoming>
+      <bpmn:outgoing>Flow_13_Task_Raport_End_OK</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_OK" name="Wdrożenie zakończone, wersja stabilna">
+      <bpmn:incoming>Flow_13_Task_Raport_End_OK</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Halt" name="Wstrzymanie wdrażania (Halt Rollout)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="store-halt-rollout" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_10_Gw_Prog_Task_Halt</bpmn:incoming>
+      <bpmn:outgoing>Flow_14_Task_Halt_Task_Alert</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_Alert" name="Wysłanie alertu do procedury Hotfix">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-stability-alert" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_14_Task_Halt_Task_Alert</bpmn:incoming>
+      <bpmn:outgoing>Flow_15_Task_Alert_End_Hotfix</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_Hotfix" name="Przekazano do procedury Hotfix">
+      <bpmn:incoming>Flow_15_Task_Alert_End_Hotfix</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01_Start_Wydanie_Task_Anonim" sourceRef="Start_Wydanie" targetRef="Task_Anonim"/>
+    <bpmn:sequenceFlow id="Flow_02_Task_Anonim_Gw_Anonim" sourceRef="Task_Anonim" targetRef="Gw_Anonim"/>
+    <bpmn:sequenceFlow id="Flow_03_Gw_Anonim_Task_Maska" name="Nie" sourceRef="Gw_Anonim" targetRef="Task_Maska">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=telemetriaCzysta = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_04_Task_Maska_Task_Anonim" sourceRef="Task_Maska" targetRef="Task_Anonim"/>
+    <bpmn:sequenceFlow id="Flow_05_Gw_Anonim_Task_Porcja" name="Tak" sourceRef="Gw_Anonim" targetRef="Task_Porcja"/>
+    <bpmn:sequenceFlow id="Flow_06_Task_Porcja_Tim_Okno" sourceRef="Task_Porcja" targetRef="Tim_Okno"/>
+    <bpmn:sequenceFlow id="Flow_07_Tim_Okno_Task_Metryki" sourceRef="Tim_Okno" targetRef="Task_Metryki"/>
+    <bpmn:sequenceFlow id="Flow_08_Task_Metryki_Gw_Prog" sourceRef="Task_Metryki" targetRef="Gw_Prog"/>
+    <bpmn:sequenceFlow id="Flow_09_Gw_Prog_Gw_Pelne" name="Tak" sourceRef="Gw_Prog" targetRef="Gw_Pelne"/>
+    <bpmn:sequenceFlow id="Flow_10_Gw_Prog_Task_Halt" name="Nie" sourceRef="Gw_Prog" targetRef="Task_Halt">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=crashFreeUsers &lt; 99</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_11_Gw_Pelne_Task_Raport" name="Tak" sourceRef="Gw_Pelne" targetRef="Task_Raport">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=procentWdrozenia = 100</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12_Gw_Pelne_Task_Porcja" name="Nie" sourceRef="Gw_Pelne" targetRef="Task_Porcja"/>
+    <bpmn:sequenceFlow id="Flow_13_Task_Raport_End_OK" sourceRef="Task_Raport" targetRef="End_OK"/>
+    <bpmn:sequenceFlow id="Flow_14_Task_Halt_Task_Alert" sourceRef="Task_Halt" targetRef="Task_Alert"/>
+    <bpmn:sequenceFlow id="Flow_15_Task_Alert_End_Hotfix" sourceRef="Task_Alert" targetRef="End_Hotfix"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Process_Telemetria">
+      <bpmndi:BPMNShape id="Pool_Main_di" bpmnElement="Pool_Main" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1860" height="340"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="180" y="80" width="1830" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="180" y="250" width="1830" height="170"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_B0_di" bpmnElement="Pool_B0" isHorizontal="true">
+        <dc:Bounds x="1190" y="520" width="760" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Wydanie_di" bpmnElement="Start_Wydanie">
+        <dc:Bounds x="272" y="147" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="187" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Anonim_di" bpmnElement="Task_Anonim">
+        <dc:Bounds x="415" y="118" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Anonim_di" bpmnElement="Gw_Anonim" isMarkerVisible="true">
+        <dc:Bounds x="665" y="140" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="630" y="80" width="120" height="56"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Maska_di" bpmnElement="Task_Maska">
+        <dc:Bounds x="815" y="118" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Porcja_di" bpmnElement="Task_Porcja">
+        <dc:Bounds x="615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Tim_Okno_di" bpmnElement="Tim_Okno">
+        <dc:Bounds x="872" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="357" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Metryki_di" bpmnElement="Task_Metryki">
+        <dc:Bounds x="1015" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Prog_di" bpmnElement="Gw_Prog" isMarkerVisible="true">
+        <dc:Bounds x="1265" y="310" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1302" y="279" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Pelne_di" bpmnElement="Gw_Pelne" isMarkerVisible="true">
+        <dc:Bounds x="1265" y="140" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="94" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Raport_di" bpmnElement="Task_Raport">
+        <dc:Bounds x="1415" y="118" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_OK_di" bpmnElement="End_OK">
+        <dc:Bounds x="1672" y="147" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1630" y="187" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Halt_di" bpmnElement="Task_Halt">
+        <dc:Bounds x="1415" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Alert_di" bpmnElement="Task_Alert">
+        <dc:Bounds x="1615" y="288" width="150" height="94"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Hotfix_di" bpmnElement="End_Hotfix">
+        <dc:Bounds x="1872" y="317" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1830" y="357" width="120" height="42"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_Start_Wydanie_Task_Anonim_di" bpmnElement="Flow_01_Start_Wydanie_Task_Anonim">
+        <di:waypoint x="308" y="165"/>
+        <di:waypoint x="415" y="165"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_Task_Anonim_Gw_Anonim_di" bpmnElement="Flow_02_Task_Anonim_Gw_Anonim">
+        <di:waypoint x="565" y="165"/>
+        <di:waypoint x="665" y="165"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_Gw_Anonim_Task_Maska_di" bpmnElement="Flow_03_Gw_Anonim_Task_Maska">
+        <di:waypoint x="715" y="165"/>
+        <di:waypoint x="815" y="165"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="721" y="147" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_Task_Maska_Task_Anonim_di" bpmnElement="Flow_04_Task_Maska_Task_Anonim">
+        <di:waypoint x="890" y="212"/>
+        <di:waypoint x="890" y="237"/>
+        <di:waypoint x="490" y="237"/>
+        <di:waypoint x="490" y="212"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_Gw_Anonim_Task_Porcja_di" bpmnElement="Flow_05_Gw_Anonim_Task_Porcja">
+        <di:waypoint x="690" y="190"/>
+        <di:waypoint x="690" y="288"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="696" y="198" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_Task_Porcja_Tim_Okno_di" bpmnElement="Flow_06_Task_Porcja_Tim_Okno">
+        <di:waypoint x="765" y="335"/>
+        <di:waypoint x="872" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_Tim_Okno_Task_Metryki_di" bpmnElement="Flow_07_Tim_Okno_Task_Metryki">
+        <di:waypoint x="908" y="335"/>
+        <di:waypoint x="1015" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_Task_Metryki_Gw_Prog_di" bpmnElement="Flow_08_Task_Metryki_Gw_Prog">
+        <di:waypoint x="1165" y="335"/>
+        <di:waypoint x="1265" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_Gw_Prog_Gw_Pelne_di" bpmnElement="Flow_09_Gw_Prog_Gw_Pelne">
+        <di:waypoint x="1290" y="310"/>
+        <di:waypoint x="1290" y="190"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1260" y="290" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_Gw_Prog_Task_Halt_di" bpmnElement="Flow_10_Gw_Prog_Task_Halt">
+        <di:waypoint x="1315" y="335"/>
+        <di:waypoint x="1415" y="335"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1321" y="317" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_Gw_Pelne_Task_Raport_di" bpmnElement="Flow_11_Gw_Pelne_Task_Raport">
+        <di:waypoint x="1315" y="165"/>
+        <di:waypoint x="1415" y="165"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1321" y="147" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_Gw_Pelne_Task_Porcja_di" bpmnElement="Flow_12_Gw_Pelne_Task_Porcja">
+        <di:waypoint x="1265" y="165"/>
+        <di:waypoint x="1090" y="165"/>
+        <di:waypoint x="1090" y="262"/>
+        <di:waypoint x="730" y="262"/>
+        <di:waypoint x="730" y="288"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1238" y="147" width="21" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_Task_Raport_End_OK_di" bpmnElement="Flow_13_Task_Raport_End_OK">
+        <di:waypoint x="1565" y="165"/>
+        <di:waypoint x="1672" y="165"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_Task_Halt_Task_Alert_di" bpmnElement="Flow_14_Task_Halt_Task_Alert">
+        <di:waypoint x="1565" y="335"/>
+        <di:waypoint x="1615" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_Task_Alert_End_Hotfix_di" bpmnElement="Flow_15_Task_Alert_End_Hotfix">
+        <di:waypoint x="1765" y="335"/>
+        <di:waypoint x="1872" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <di:waypoint x="1690" y="382"/>
+        <di:waypoint x="1690" y="520"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1698" y="440" width="120" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

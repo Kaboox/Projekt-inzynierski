@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" 
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" 
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" 
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI" 
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" 
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0" 
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+                  id="Definitions_DesignHandoff_Exec" 
+                  targetNamespace="http://bpmn.io/schema/bpmn" 
+                  exporter="Camunda Modeler" 
+                  exporterVersion="5.20.0"
+                  modeler:executionPlatform="Camunda Cloud"
+                  modeler:executionPlatformVersion="8.10.0">
+  
+  <bpmn:process id="Process_DesignHandoff_Executable" name="Procedura Design Handoff i Weryfikacja Design QA (Poziom 3 Executable)" isExecutable="true">
+    
+    <bpmn:startEvent id="Start_Handoff" name="Zgłoszenie makiet Hi-Fi do Handoffu">
+      <bpmn:extensionElements>
+        <zeebe:formDefinition formId="handoff-start" />
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_0</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_UtworzenieEpika" name="Utworzenie epika handoffu w Jirze">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue&#34;" target="url" />
+          <zeebe:input source="={fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, issuetype: {name: &#34;Epic&#34;}, summary: &#34;Design Handoff: &#34; + title, description: &#34;Makiety: &#34; + (if figmaUrl = null then &#34;brak linku&#34; else figmaUrl) + &#34;. Zgłosił: &#34; + (if requestedBy = null then &#34;-&#34; else requestedBy)}}" target="body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="resultExpression" value="={epicKey: response.body.key}" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_EksportTokenow" name="Automatyczny eksport tokenów do JSON i assetów SVG do repozytorium">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue/&#34; + epicKey + &#34;/comment&#34;" target="url" />
+          <zeebe:input source="={body: &#34;Eksport tokenów do JSON i assetów SVG do repozytorium (w wersji demonstracyjnej tylko odnotowany).&#34;}" target="body" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:userTask id="Task_FeasibilityReview" name="Weryfikacja wykonalności technicznej i stanów skrajnych (Feasibility Review)">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="feasibility-review" />
+        <zeebe:assignmentDefinition candidateUsers="kacper, demo" candidateGroups="developers" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    
+    <bpmn:exclusiveGateway id="Gateway_Feasibility" name="Czy makiety pokrywają stany skrajne (Edge Cases)?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Feasibility_Nie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Feasibility_Tak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <bpmn:serviceTask id="Task_ZgloszenieBrakowJira" name="Rejestracja zadania uzupełnienia braków w Jirze">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue&#34;" target="url" />
+          <zeebe:input source="={fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, issuetype: {name: &#34;Task&#34;}, parent: {key: epicKey}, summary: &#34;Uzupełnienie stanów skrajnych w makietach&#34;, description: (if missingItems = null then &#34;Feasibility Review wykazał braki w makietach.&#34; else missingItems)}}" target="body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="resultExpression" value="={gapIssueKey: response.body.key}" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Feasibility_Nie</bpmn:incoming>
+      <bpmn:outgoing>Flow_End_Brak</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:endEvent id="End_OdrzuconoMakiety" name="Handoff wstrzymany (Zwrócono makiety do poprawy UX)">
+      <bpmn:incoming>Flow_End_Brak</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <bpmn:serviceTask id="Task_UtworzenieZadanJira" name="Automatyczne utworzenie zadań wdrożeniowych w Jirze">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue/bulk&#34;" target="url" />
+          <zeebe:input source="=({wpisane: if tasks = null then [] else (for linia in split(tasks, &#34;\n&#34;) return trim(linia))[item != &#34;&#34;], zadania: if count(wpisane) = 0 then [&#34;Implementacja ekranów według makiet&#34;, &#34;Obsługa stanów skrajnych (pusty, błąd, ładowanie)&#34;, &#34;Podpięcie tokenów Design Systemu&#34;] else wpisane, body: {issueUpdates: for t in zadania return {fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, issuetype: {name: &#34;Task&#34;}, parent: {key: epicKey}, summary: t, description: &#34;Makiety: &#34; + (if figmaUrl = null then &#34;-&#34; else figmaUrl)}}}}).body" target="body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="resultExpression" value="={taskKeys: for i in response.body.issues return i.key}" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Feasibility_Tak</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:intermediateCatchEvent id="Event_CatchBuildTest" name="Otrzymano powiadomienie o buildzie z CI/CD (Firebase/TestFlight)">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Msg_Build_1" messageRef="Message_BuildReady" />
+    </bpmn:intermediateCatchEvent>
+    
+    <bpmn:userTask id="Task_InspekcjaDesignQA" name="Inspekcja Design QA na fizycznym telefonie (Pixel-Perfect)">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="design-qa-inspection" />
+        <zeebe:assignmentDefinition candidateUsers="hubert, demo" candidateGroups="designers" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    
+    <bpmn:exclusiveGateway id="Gateway_PixelPerfect" name="Czy wdrożenie jest w 100% zgodne z makietą?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_QA_Nie</bpmn:outgoing>
+      <bpmn:outgoing>Flow_QA_Tak</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <bpmn:serviceTask id="Task_RejestracjaUIBugJira" name="Rejestracja defektu UI Bug w Jirze ze zrzutami ekranu">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue&#34;" target="url" />
+          <zeebe:input source="={fields: {project: {key: &#34;{{secrets.JIRA_PROJECT_KEY}}&#34;}, issuetype: {name: &#34;Bug&#34;}, parent: {key: epicKey}, summary: &#34;UI Bug: wdrożenie niezgodne z makietą&#34;, description: (if defects = null then &#34;Design QA wykazał niezgodności z makietą.&#34; else defects) + &#34; Zrzuty ekranu: &#34; + (if screenshotUrls = null then &#34;brak&#34; else screenshotUrls)}}" target="body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="resultExpression" value="={bugKey: response.body.key}" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_QA_Nie</bpmn:incoming>
+      <bpmn:outgoing>Flow_End_Bug</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:endEvent id="End_OdrzuconoBuildQA" name="Design QA niezaliczony (Build zwrócony do poprawy deweloperskiej)">
+      <bpmn:incoming>Flow_End_Bug</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <bpmn:serviceTask id="Task_GenerowanieSignoff" name="Wygenerowanie protokołu Design Sign-off i aktualizacja statusu w Jirze">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:http-json:1" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="basic" target="authentication.type" />
+          <zeebe:input source="{{secrets.JIRA_EMAIL}}" target="authentication.username" />
+          <zeebe:input source="{{secrets.JIRA_API_TOKEN}}" target="authentication.password" />
+          <zeebe:input source="post" target="method" />
+          <zeebe:input source="=&#34;{{secrets.JIRA_BASE_URL}}/rest/api/2/issue/&#34; + epicKey + &#34;/transitions&#34;" target="url" />
+          <zeebe:input source="={transition: {id: &#34;{{secrets.JIRA_DONE_TRANSITION_ID}}&#34;}, update: {comment: [{add: {body: &#34;Protokół Design Sign-off: wdrożenie zgodne z makietą. Zatwierdził: &#34; + approvedBy + &#34;. Data: &#34; + string(today())}}]}}" target="body" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_QA_Tak</bpmn:incoming>
+      <bpmn:outgoing>Flow_End_Success</bpmn:outgoing>
+    </bpmn:serviceTask>
+    
+    <bpmn:endEvent id="End_ZatwierdzonoSignoff" name="Design QA zatwierdzony (Zgoda na wdrożenie produkcyjne)">
+      <bpmn:incoming>Flow_End_Success</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <bpmn:sequenceFlow id="Flow_0" sourceRef="Start_Handoff" targetRef="Task_UtworzenieEpika" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Task_UtworzenieEpika" targetRef="Task_EksportTokenow" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_EksportTokenow" targetRef="Task_FeasibilityReview" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_FeasibilityReview" targetRef="Gateway_Feasibility" />
+    <bpmn:sequenceFlow id="Flow_Feasibility_Nie" name="Wykryto braki (Nie)" sourceRef="Gateway_Feasibility" targetRef="Task_ZgloszenieBrakowJira">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=edgeCasesCovered = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Feasibility_Tak" name="Zgodność (Tak)" sourceRef="Gateway_Feasibility" targetRef="Task_UtworzenieZadanJira">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=edgeCasesCovered = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_End_Brak" sourceRef="Task_ZgloszenieBrakowJira" targetRef="End_OdrzuconoMakiety" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_UtworzenieZadanJira" targetRef="Event_CatchBuildTest" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Event_CatchBuildTest" targetRef="Task_InspekcjaDesignQA" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_InspekcjaDesignQA" targetRef="Gateway_PixelPerfect" />
+    <bpmn:sequenceFlow id="Flow_QA_Nie" name="Błędy wizualne (Nie)" sourceRef="Gateway_PixelPerfect" targetRef="Task_RejestracjaUIBugJira">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=pixelPerfect = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_QA_Tak" name="Pixel-Perfect (Tak)" sourceRef="Gateway_PixelPerfect" targetRef="Task_GenerowanieSignoff">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=pixelPerfect = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_End_Bug" sourceRef="Task_RejestracjaUIBugJira" targetRef="End_OdrzuconoBuildQA" />
+    <bpmn:sequenceFlow id="Flow_End_Success" sourceRef="Task_GenerowanieSignoff" targetRef="End_ZatwierdzonoSignoff" />
+  </bpmn:process>
+  
+  <bpmn:message id="Message_BuildReady" name="BuildGotowy">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=epicKey" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_DesignHandoff_Executable">
+      
+      <!-- Start Event -->
+      <bpmndi:BPMNShape id="Start_Handoff_di" bpmnElement="Start_Handoff">
+        <dc:Bounds x="12" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-9" y="215" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Task Utworzenie Epika (Service Task) -->
+      <bpmndi:BPMNShape id="Task_UtworzenieEpika_di" bpmnElement="Task_UtworzenieEpika">
+        <dc:Bounds x="100" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Eksport Tokenow (Service Task) -->
+      <bpmndi:BPMNShape id="Task_EksportTokenow_di" bpmnElement="Task_EksportTokenow">
+        <dc:Bounds x="250" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Feasibility Review (User Task) -->
+      <bpmndi:BPMNShape id="Task_FeasibilityReview_di" bpmnElement="Task_FeasibilityReview">
+        <dc:Bounds x="400" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Gateway Feasibility -->
+      <bpmndi:BPMNShape id="Gateway_Feasibility_di" bpmnElement="Gateway_Feasibility" isMarkerVisible="true">
+        <dc:Bounds x="555" y="165" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="541" y="115" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Zgloszenie Brakow Jira (Service Task) - Top Branch -->
+      <bpmndi:BPMNShape id="Task_ZgloszenieBrakowJira_di" bpmnElement="Task_ZgloszenieBrakowJira">
+        <dc:Bounds x="660" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event Odrzucono Makiety -->
+      <bpmndi:BPMNShape id="End_OdrzuconoMakiety_di" bpmnElement="End_OdrzuconoMakiety">
+        <dc:Bounds x="822" y="62" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="801" y="105" width="79" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Utworzenie Zadan Jira (Service Task) -->
+      <bpmndi:BPMNShape id="Task_UtworzenieZadanJira_di" bpmnElement="Task_UtworzenieZadanJira">
+        <dc:Bounds x="660" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Event Catch Build Test -->
+      <bpmndi:BPMNShape id="Event_CatchBuildTest_di" bpmnElement="Event_CatchBuildTest">
+        <dc:Bounds x="822" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="797" y="215" width="87" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Inspekcja Design QA (User Task) -->
+      <bpmndi:BPMNShape id="Task_InspekcjaDesignQA_di" bpmnElement="Task_InspekcjaDesignQA">
+        <dc:Bounds x="920" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- Gateway Pixel Perfect -->
+      <bpmndi:BPMNShape id="Gateway_PixelPerfect_di" bpmnElement="Gateway_PixelPerfect" isMarkerVisible="true">
+        <dc:Bounds x="1075" y="165" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1059" y="115" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Rejestracja UIBug Jira (Service Task) - Top Branch -->
+      <bpmndi:BPMNShape id="Task_RejestracjaUIBugJira_di" bpmnElement="Task_RejestracjaUIBugJira">
+        <dc:Bounds x="1180" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event Odrzucono Build QA -->
+      <bpmndi:BPMNShape id="End_OdrzuconoBuildQA_di" bpmnElement="End_OdrzuconoBuildQA">
+        <dc:Bounds x="1342" y="62" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1318" y="105" width="85" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Task Generowanie Signoff (Service Task) -->
+      <bpmndi:BPMNShape id="Task_GenerowanieSignoff_di" bpmnElement="Task_GenerowanieSignoff">
+        <dc:Bounds x="1180" y="150" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      
+      <!-- End Event Zatwierdzono Signoff -->
+      <bpmndi:BPMNShape id="End_ZatwierdzonoSignoff_di" bpmnElement="End_ZatwierdzonoSignoff">
+        <dc:Bounds x="1342" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1321" y="215" width="79" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Flow_0_di" bpmnElement="Flow_0">
+        <di:waypoint x="48" y="190" />
+        <di:waypoint x="100" y="190" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="200" y="190" />
+        <di:waypoint x="250" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="350" y="190" />
+        <di:waypoint x="400" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="500" y="190" />
+        <di:waypoint x="555" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Feasibility_Nie_di" bpmnElement="Flow_Feasibility_Nie">
+        <di:waypoint x="580" y="165" />
+        <di:waypoint x="580" y="80" />
+        <di:waypoint x="660" y="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="587" y="120" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Feasibility_Tak_di" bpmnElement="Flow_Feasibility_Tak">
+        <di:waypoint x="605" y="190" />
+        <di:waypoint x="660" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="601" y="172" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_End_Brak_di" bpmnElement="Flow_End_Brak">
+        <di:waypoint x="760" y="80" />
+        <di:waypoint x="822" y="80" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="760" y="190" />
+        <di:waypoint x="822" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="858" y="190" />
+        <di:waypoint x="920" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1020" y="190" />
+        <di:waypoint x="1075" y="190" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_QA_Nie_di" bpmnElement="Flow_QA_Nie">
+        <di:waypoint x="1100" y="165" />
+        <di:waypoint x="1100" y="80" />
+        <di:waypoint x="1180" y="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1106" y="120" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_QA_Tak_di" bpmnElement="Flow_QA_Tak">
+        <di:waypoint x="1125" y="190" />
+        <di:waypoint x="1180" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1122" y="172" width="72" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_End_Bug_di" bpmnElement="Flow_End_Bug">
+        <di:waypoint x="1280" y="80" />
+        <di:waypoint x="1342" y="80" />
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_End_Success_di" bpmnElement="Flow_End_Success">
+        <di:waypoint x="1280" y="190" />
+        <di:waypoint x="1342" y="190" />
+      </bpmndi:BPMNEdge>
+      
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
