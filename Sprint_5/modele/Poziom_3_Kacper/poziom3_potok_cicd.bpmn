@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Kacper_CICD" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="8e29e09" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_Kacper_CICD">
-    <bpmn:participant id="Participant_KacperPipeline" name="Kacper Śmietana - Zautomatyzowany Potok Mobile DevSecOps i CI/CD (Poziom 3)" processRef="Process_Kacper_CICD"/>
-    <bpmn:participant id="Participant_HubertExt" name="Hubert Jedliński (Mobile UI/UX Designer)"/>
-    <bpmn:participant id="Participant_MarekExt" name="Marek Rychwa (Mobile QA &amp; Release Operations)"/>
+    <bpmn:participant id="Participant_KacperPipeline" name="Zautomatyzowany Potok Mobile DevSecOps i CI/CD (Poziom 3)" processRef="Process_Kacper_CICD"/>
+    <bpmn:participant id="Participant_HubertExt" name="Mobile UI/UX Designer"/>
+    <bpmn:participant id="Participant_MarekExt" name="Mobile QA &amp; Release Operations"/>
     <bpmn:messageFlow id="MF_K_1" name="Przekazanie tokenów JSON i zadań UI" sourceRef="Participant_HubertExt" targetRef="Start_Kacper_PushTrigger"/>
     <bpmn:messageFlow id="MF_K_2" name="Dystrybucja paczki .ipa/.aab (TestFlight)" sourceRef="Task_K_Dystrybucja" targetRef="Participant_HubertExt"/>
     <bpmn:messageFlow id="MF_K_3" name="Dystrybucja paczki do testów Staging" sourceRef="Task_K_Dystrybucja" targetRef="Participant_MarekExt"/>

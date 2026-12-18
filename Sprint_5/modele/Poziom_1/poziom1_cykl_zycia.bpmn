@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Subprocess_1_L2" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="ffa1f04" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_13raef4">
-    <bpmn:participant id="Participant_1pyt5ab" name="Cykl życia aplikacji mobilnej" processRef="Process_Subprocess_1_L2"/>
+    <bpmn:participant id="Participant_1pyt5ab" name="Cykl życia aplikacji mobilnej" processRef="Process_Poziom1_CyklZycia"/>
   </bpmn:collaboration>
-  <bpmn:process id="Process_Subprocess_1_L2" name="Cykl życia aplikacji mobilnej (Poziom 1)" isExecutable="false">
+  <bpmn:process id="Process_Poziom1_CyklZycia" name="Cykl życia aplikacji mobilnej (Poziom 1)" isExecutable="false">
     <bpmn:laneSet id="LaneSet_1c8o4hq">
-      <bpmn:lane id="Lane_0fy5qtt" name="Faza testów / QA">
+      <bpmn:lane id="Lane_0fy5qtt" name="Faza testów QA">
         <bpmn:flowNodeRef>EndEvent_AplikacjaWydana</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SubProcess_TestySmoke</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SubProcess_WeryfikacjaDesignu</bpmn:flowNodeRef>
@@ -46,7 +46,7 @@
     <bpmn:startEvent id="H_Start" name="Zgłoszono potrzebę biznesową / wymagania">
       <bpmn:outgoing>HF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:subProcess id="H_Sub1" name="Badania użytkowników i analiza wymagań (UX Discovery &amp; Research)">
+    <bpmn:subProcess id="H_Sub1" name="1. Badania użytkowników i analiza wymagań (UX Discovery &amp; Research)">
       <bpmn:incoming>HF1</bpmn:incoming>
       <bpmn:outgoing>HF2</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_1" name="Zgłoszono potrzebę biznesową / wymagania">
@@ -126,24 +126,24 @@
       </bpmn:sequenceFlow>
       <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_DefineUserFlows" targetRef="EndEvent_1"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="H_Sub2" name="Projektowanie architektury informacji i makietowanie (Wireframing)">
+    <bpmn:subProcess id="H_Sub2" name="2. Projektowanie architektury informacji i makietowanie (Wireframing)">
       <bpmn:incoming>HF2</bpmn:incoming>
       <bpmn:outgoing>HF3</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_IA" name="Wymagania i wiedza o użytkownikach zsyntetyzowane">
         <bpmn:outgoing>Flow_IA_1</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:task id="Task_Sitemap" name="Opracowanie architektury informacji (Sitemap / Drzewo nawigacji)">
+      <bpmn:userTask id="Task_Sitemap" name="Opracowanie architektury informacji (Sitemap / Drzewo nawigacji)">
         <bpmn:incoming>Flow_IA_1</bpmn:incoming>
         <bpmn:outgoing>Flow_IA_2</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Sitemap">
           <bpmn:targetRef>DataObjectRef_Sitemap</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_Sketches" name="Szkicowanie wstępnych koncepcji ekranów (Paper Prototyping)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_Sketches" name="Szkicowanie wstępnych koncepcji ekranów (Paper Prototyping)">
         <bpmn:incoming>Flow_IA_2</bpmn:incoming>
         <bpmn:outgoing>Flow_IA_3</bpmn:outgoing>
-      </bpmn:task>
-      <bpmn:task id="Task_LowFi" name="Projektowanie makiet szkieletowych (Wireframes Low-Fi w Figmie)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_LowFi" name="Projektowanie makiet szkieletowych (Wireframes Low-Fi w Figmie)">
         <bpmn:incoming>Flow_IA_3</bpmn:incoming>
         <bpmn:incoming>Flow_IA_Loop_No</bpmn:incoming>
         <bpmn:outgoing>Flow_IA_4</bpmn:outgoing>
@@ -155,11 +155,11 @@
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Wireframes">
           <bpmn:targetRef>DataObjectRef_Wireframes</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_Review" name="Wewnętrzny przegląd projektowy (Design Review / Peer Review)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_Review" name="Wewnętrzny przegląd projektowy (Design Review / Peer Review)">
         <bpmn:incoming>Flow_IA_4</bpmn:incoming>
         <bpmn:outgoing>Flow_IA_5</bpmn:outgoing>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:exclusiveGateway id="Gateway_LowFi_Approval" name="Czy makiety Low-Fi spełniają wymagania i ergonomię?" default="Flow_IA_Yes">
         <bpmn:incoming>Flow_IA_5</bpmn:incoming>
         <bpmn:outgoing>Flow_IA_Loop_No</bpmn:outgoing>
@@ -184,38 +184,38 @@
       <bpmn:sequenceFlow id="Flow_IA_5" sourceRef="Task_Review" targetRef="Gateway_LowFi_Approval"/>
       <bpmn:sequenceFlow id="Flow_IA_Yes" name="Tak" sourceRef="Gateway_LowFi_Approval" targetRef="EndEvent_IA"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="H_Sub3" name="Prototypowanie i testy użyteczności (Usability Testing)">
+    <bpmn:subProcess id="H_Sub3" name="3. Prototypowanie i testy użyteczności (Usability Testing)">
       <bpmn:incoming>HF3</bpmn:incoming>
       <bpmn:outgoing>HF4</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_UT" name="Makiety szkieletowe (Low-Fi) zatwierdzone">
         <bpmn:outgoing>Flow_UT_1</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:task id="Task_BuildPrototype" name="Budowa interaktywnego prototypu (Figma Prototype)">
+      <bpmn:userTask id="Task_BuildPrototype" name="Budowa interaktywnego prototypu (Figma Prototype)">
         <bpmn:incoming>Flow_UT_1</bpmn:incoming>
         <bpmn:incoming>Flow_UT_Loop_No</bpmn:incoming>
         <bpmn:outgoing>Flow_UT_2</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Prototype">
           <bpmn:targetRef>DataObjectRef_Prototype</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_PrepareScript" name="Opracowanie scenariusza i zadań testowych">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_PrepareScript" name="Opracowanie scenariusza i zadań testowych">
         <bpmn:incoming>Flow_UT_2</bpmn:incoming>
         <bpmn:outgoing>Flow_UT_3</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Script">
           <bpmn:targetRef>DataObjectRef_Script</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_ExecuteSessions" name="Przeprowadzenie sesji testów użyteczności z użytkownikami">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_ExecuteSessions" name="Przeprowadzenie sesji testów użyteczności z użytkownikami">
         <bpmn:incoming>Flow_UT_3</bpmn:incoming>
         <bpmn:outgoing>Flow_UT_4</bpmn:outgoing>
-      </bpmn:task>
-      <bpmn:task id="Task_AnalyzeResults" name="Analiza wyników i identyfikacja problemów użyteczności (SUS / metryki)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_AnalyzeResults" name="Analiza wyników i identyfikacja problemów użyteczności (SUS / metryki)">
         <bpmn:incoming>Flow_UT_4</bpmn:incoming>
         <bpmn:outgoing>Flow_UT_5</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Report">
           <bpmn:targetRef>DataObjectRef_Report</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:exclusiveGateway id="Gateway_UT_Validation" name="Czy poziom użyteczności jest akceptowalny?" default="Flow_UT_Yes">
         <bpmn:incoming>Flow_UT_5</bpmn:incoming>
         <bpmn:outgoing>Flow_UT_Loop_No</bpmn:outgoing>
@@ -240,38 +240,38 @@
       <bpmn:sequenceFlow id="Flow_UT_5" sourceRef="Task_AnalyzeResults" targetRef="Gateway_UT_Validation"/>
       <bpmn:sequenceFlow id="Flow_UT_Yes" name="Tak" sourceRef="Gateway_UT_Validation" targetRef="EndEvent_UT"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="H_Sub4" name="Projektowanie interfejsu wizualnego i Design System (Mobile UI)">
+    <bpmn:subProcess id="H_Sub4" name="4. Projektowanie interfejsu wizualnego i Design System (Mobile UI)">
       <bpmn:incoming>HF4</bpmn:incoming>
       <bpmn:outgoing>HF5</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_UI" name="Koncepcja zweryfikowana, rekomendacje wdrożone">
         <bpmn:outgoing>Flow_UI_1</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:task id="Task_DefineTokens" name="Definicja stylów bazowych i Design Tokens (kolory, typografia, siatka)">
+      <bpmn:userTask id="Task_DefineTokens" name="Definicja stylów bazowych i Design Tokens (kolory, typografia, siatka)">
         <bpmn:incoming>Flow_UI_1</bpmn:incoming>
         <bpmn:outgoing>Flow_UI_2</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Tokens">
           <bpmn:targetRef>DataObjectRef_Tokens</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_BuildComponents" name="Budowa biblioteki komponentów atomowych i wariantów w Figmie">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_BuildComponents" name="Budowa biblioteki komponentów atomowych i wariantów w Figmie">
         <bpmn:incoming>Flow_UI_2</bpmn:incoming>
         <bpmn:incoming>Flow_UI_Loop_No</bpmn:incoming>
         <bpmn:outgoing>Flow_UI_3</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Library">
           <bpmn:targetRef>DataObjectRef_Library</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_DesignHiFi" name="Projektowanie widoków docelowych High-Fidelity (ekrany aplikacji)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_DesignHiFi" name="Projektowanie widoków docelowych High-Fidelity (ekrany aplikacji)">
         <bpmn:incoming>Flow_UI_3</bpmn:incoming>
         <bpmn:outgoing>Flow_UI_4</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_ScreensHiFi">
           <bpmn:targetRef>DataObjectRef_ScreensHiFi</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_AuditAccessibility" name="Weryfikacja dostępności (WCAG) i standardów platformowych (HIG / Material)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_AuditAccessibility" name="Weryfikacja dostępności (WCAG) i standardów platformowych (HIG / Material)">
         <bpmn:incoming>Flow_UI_4</bpmn:incoming>
         <bpmn:outgoing>Flow_UI_5</bpmn:outgoing>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:exclusiveGateway id="Gateway_UI_Validation" name="Czy interfejs spełnia standardy WCAG i Design Systemu?" default="Flow_UI_Yes">
         <bpmn:incoming>Flow_UI_5</bpmn:incoming>
         <bpmn:outgoing>Flow_UI_Loop_No</bpmn:outgoing>
@@ -296,43 +296,43 @@
       <bpmn:sequenceFlow id="Flow_UI_5" sourceRef="Task_AuditAccessibility" targetRef="Gateway_UI_Validation"/>
       <bpmn:sequenceFlow id="Flow_UI_Yes" name="Tak" sourceRef="Gateway_UI_Validation" targetRef="EndEvent_UI"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="H_Sub5" name="Przygotowanie specyfikacji i przekazanie do wdrożenia (Design Handoff)">
+    <bpmn:subProcess id="H_Sub5" name="5. Przygotowanie specyfikacji i przekazanie do wdrożenia (Design Handoff)">
       <bpmn:incoming>HF5</bpmn:incoming>
       <bpmn:outgoing>HF6</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_Handoff" name="Kompletny interfejs High-Fi i Design System zatwierdzony">
         <bpmn:outgoing>Flow_Handoff_1</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:task id="Task_AnnotateSpecs" name="Uzupełnienie specyfikacji technicznej w Figmie (wymiary, zachowania, stany pusty/błąd)">
+      <bpmn:userTask id="Task_AnnotateSpecs" name="Uzupełnienie specyfikacji technicznej w Figmie (wymiary, zachowania, stany pusty/błąd)">
         <bpmn:incoming>Flow_Handoff_1</bpmn:incoming>
         <bpmn:incoming>Flow_Handoff_Loop_No</bpmn:incoming>
         <bpmn:outgoing>Flow_Handoff_2</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_DevSpecs">
           <bpmn:targetRef>DataObjectRef_DevSpecs</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_ExportAssets" name="Eksport assetów graficznych i wygenerowanie tokenów (SVG, JSON, Style Dictionary)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_ExportAssets" name="Eksport assetów graficznych i wygenerowanie tokenów (SVG, JSON, Style Dictionary)">
         <bpmn:incoming>Flow_Handoff_2</bpmn:incoming>
         <bpmn:outgoing>Flow_Handoff_3</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_AssetsTokens">
           <bpmn:targetRef>DataObjectRef_AssetsTokens</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_FeasibilityReview" name="Spotkanie techniczne i weryfikacja wykonalności z deweloperem (Feasibility Check)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_FeasibilityReview" name="Spotkanie techniczne i weryfikacja wykonalności z deweloperem (Feasibility Check)">
         <bpmn:incoming>Flow_Handoff_3</bpmn:incoming>
         <bpmn:outgoing>Flow_Handoff_4</bpmn:outgoing>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:exclusiveGateway id="Gateway_Handoff_Approved" name="Czy specyfikacja została zaakceptowana przez zespół dev?" default="Flow_Handoff_Yes">
         <bpmn:incoming>Flow_Handoff_4</bpmn:incoming>
         <bpmn:outgoing>Flow_Handoff_Loop_No</bpmn:outgoing>
         <bpmn:outgoing>Flow_Handoff_Yes</bpmn:outgoing>
       </bpmn:exclusiveGateway>
-      <bpmn:task id="Task_CreateTasks" name="Wystawienie i opisanie zadań wdrożeniowych w backlogu (Jira / GitHub Issues)">
+      <bpmn:userTask id="Task_CreateTasks" name="Wystawienie i opisanie zadań wdrożeniowych w backlogu (Jira / GitHub Issues)">
         <bpmn:incoming>Flow_Handoff_Yes</bpmn:incoming>
         <bpmn:outgoing>Flow_Handoff_5</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_JiraIssues">
           <bpmn:targetRef>DataObjectRef_JiraIssues</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:endEvent id="EndEvent_Handoff" name="Specyfikacja i komponenty przekazane do wdrożenia">
         <bpmn:incoming>Flow_Handoff_5</bpmn:incoming>
       </bpmn:endEvent>
@@ -352,42 +352,42 @@
       <bpmn:sequenceFlow id="Flow_Handoff_Yes" name="Tak" sourceRef="Gateway_Handoff_Approved" targetRef="Task_CreateTasks"/>
       <bpmn:sequenceFlow id="Flow_Handoff_5" sourceRef="Task_CreateTasks" targetRef="EndEvent_Handoff"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="H_Sub6" name="Nadzór autorski i weryfikacja spójności wdrożenia (Design QA)">
+    <bpmn:subProcess id="H_Sub6" name="6. Nadzór autorski i weryfikacja spójności wdrożenia (Design QA)">
       <bpmn:incoming>HF7</bpmn:incoming>
       <bpmn:outgoing>HF8</bpmn:outgoing>
       <bpmn:startEvent id="StartEvent_DQA" name="Otrzymano wersję deweloperską / testową">
         <bpmn:outgoing>Flow_DQA_1</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:task id="Task_PrepareChecklist" name="Przygotowanie checklisty weryfikacyjnej UI/UX (layout, typografia, animacje)">
+      <bpmn:userTask id="Task_PrepareChecklist" name="Przygotowanie checklisty weryfikacyjnej UI/UX (layout, typografia, animacje)">
         <bpmn:incoming>Flow_DQA_1</bpmn:incoming>
         <bpmn:outgoing>Flow_DQA_2</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_Checklist">
           <bpmn:targetRef>DataObjectRef_Checklist</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_InspectApp" name="Inspekcja wizualna i funkcjonalna aplikacji na urządzeniach testowych">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_InspectApp" name="Inspekcja wizualna i funkcjonalna aplikacji na urządzeniach testowych">
         <bpmn:incoming>Flow_DQA_2</bpmn:incoming>
         <bpmn:outgoing>Flow_DQA_3</bpmn:outgoing>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:exclusiveGateway id="Gateway_DQA_Match" name="Czy zaimplementowany interfejs jest w 100% zgodny z Figmą?" default="Flow_DQA_Yes">
         <bpmn:incoming>Flow_DQA_3</bpmn:incoming>
         <bpmn:outgoing>Flow_DQA_Yes</bpmn:outgoing>
         <bpmn:outgoing>Flow_DQA_No</bpmn:outgoing>
       </bpmn:exclusiveGateway>
-      <bpmn:task id="Task_LogDiscrepancies" name="Zgłoszenie defektów wizualnych w trackerze (UI Bugs &amp; Screen Diff)">
+      <bpmn:userTask id="Task_LogDiscrepancies" name="Zgłoszenie defektów wizualnych w trackerze (UI Bugs &amp; Screen Diff)">
         <bpmn:incoming>Flow_DQA_No</bpmn:incoming>
         <bpmn:outgoing>Flow_DQA_Loop_Recheck</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_BugReport">
           <bpmn:targetRef>DataObjectRef_BugReport</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
-      <bpmn:task id="Task_SignOff" name="Formalna akceptacja i zatwierdzenie zgodności interfejsu (Design Sign-off)">
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_SignOff" name="Formalna akceptacja i zatwierdzenie zgodności interfejsu (Design Sign-off)">
         <bpmn:incoming>Flow_DQA_Yes</bpmn:incoming>
         <bpmn:outgoing>Flow_DQA_End</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssoc_SignOffDoc">
           <bpmn:targetRef>DataObjectRef_SignOffDoc</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
-      </bpmn:task>
+      </bpmn:userTask>
       <bpmn:endEvent id="EndEvent_DQA" name="Zaakceptowano zgodność interfejsu ze specyfikacją UI/UX">
         <bpmn:incoming>Flow_DQA_End</bpmn:incoming>
       </bpmn:endEvent>
@@ -622,7 +622,7 @@
       <bpmn:sequenceFlow id="Flow_Zgloszenie_to_EndError" sourceRef="Task_ZgloszenieDefektu" targetRef="EndEvent_BledyKrytyczne"/>
       <bpmn:sequenceFlow id="Flow_Task3_to_End" sourceRef="Task_DokumentacjaWynikow" targetRef="EndEvent_TestyZaliczone"/>
     </bpmn:subProcess>
-    <bpmn:subProcess id="SubProcess_WeryfikacjaDesignu" name="2. Weryfikacja formalnej akceptacji wizualnej (Design Sign-off od Huberta)">
+    <bpmn:subProcess id="SubProcess_WeryfikacjaDesignu" name="2. Weryfikacja formalnej akceptacji wizualnej (Design Sign-off od projektanta UX/UI)">
       <bpmn:incoming>Flow_D_Tak</bpmn:incoming>
       <bpmn:outgoing>Flow_L1_02</bpmn:outgoing>
       <bpmn:dataObjectReference id="DataObjectRef_SpecyfikacjaFigma" name="Specyfikacja interfejsu i design tokens (Figma)" dataObjectRef="DataObject_0ubsuib"/>
@@ -632,7 +632,7 @@
       <bpmn:startEvent id="StartEvent_TestyFunkcjonalneZakondzone" name="Zakończono testy funkcjonalne i smoke">
         <bpmn:outgoing>Flow_00mmxdx</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:userTask id="Task_PobranieMakiet" name="Pobranie najnowszych makiet UI i specyfikacji z Handoffu Huberta (Figma)">
+      <bpmn:userTask id="Task_PobranieMakiet" name="Pobranie najnowszych makiet UI i specyfikacji z Handoffu zespołu UI/UX (Figma)">
         <bpmn:incoming>Flow_00mmxdx</bpmn:incoming>
         <bpmn:outgoing>Flow_0fbngd4</bpmn:outgoing>
         <bpmn:property id="Property_0sgotxd" name="__targetRef_placeholder"/>
@@ -645,7 +645,7 @@
         <bpmn:incoming>Flow_0fbngd4</bpmn:incoming>
         <bpmn:outgoing>Flow_0pgzl7k</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:exclusiveGateway id="Gateway_CzyZgodnoscUI" name="Czy interfejs jest w 100% zgodny ze specyfikacją UI/UX Huberta?" default="Flow_0jg4jz9">
+      <bpmn:exclusiveGateway id="Gateway_CzyZgodnoscUI" name="Czy interfejs jest w 100% zgodny ze specyfikacją UI/UX?" default="Flow_0jg4jz9">
         <bpmn:incoming>Flow_0pgzl7k</bpmn:incoming>
         <bpmn:outgoing>Flow_0jg4jz9</bpmn:outgoing>
         <bpmn:outgoing>Flow_0hpk7za</bpmn:outgoing>

@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="8e29e09" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
   <bpmn:collaboration id="Collaboration_0cuf0t8" name="Level2_main_strzalki_razem">
-    <bpmn:participant id="Participant_04qq77b" name="Cykl życia aplikacji mobilnej" processRef="Process_a6dmfj0"/>
+    <bpmn:participant id="Participant_04qq77b" name="Cykl życia aplikacji mobilnej" processRef="Process_Poziom2_CyklWytworczy"/>
   </bpmn:collaboration>
-  <bpmn:process id="Process_a6dmfj0" name="Cykl wytwórczy aplikacji mobilnej (Poziom 2)" isExecutable="true">
+  <bpmn:process id="Process_Poziom2_CyklWytworczy" name="Cykl wytwórczy aplikacji mobilnej (Poziom 2)" isExecutable="true">
     <bpmn:laneSet id="LaneSet_1t71zp6">
       <bpmn:lane id="Lane_1yb6cp9" name="Proces developmentu w metodyce Scrumban">
         <bpmn:flowNodeRef>Activity_1myojbt</bpmn:flowNodeRef>

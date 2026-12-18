@@ -1,0 +1,20 @@
+\newcommand{\tabmodeler}{%
+\begin{table}[H]\centering\small\caption{Walidacja w Camunda Modeler 5.54.0 (platforma Camunda 8), 18.12.2026}\label{tab:modeler}
+\begin{tabular}{@{}lrrl@{}}\toprule
+Model & Błędy & Ostrzeżenia & Reguły\\\midrule
+Poziom 1: cykl życia & 1 & 0 & O\\
+Poziom 2: pełny przepływ & 0 & 56 & F\\
+Badania UX & 0 & 10 & F\\
+Design System i WCAG & 0 & 7 & F\\
+Design Handoff & 0 & 9 & F\\
+Design Handoff z Jirą & 0 & 23 & S\\
+Pobranie zgłoszenia z Jiry & 0 & 10 & F, S\\
+Potok CI/CD & 1 & 0 & O\\
+Testy smoke & 0 & 13 & F, S\\
+Rejection Loop & 0 & 7 & F\\
+Hotfix & 0 & 8 & F\\
+Telemetria & 0 & 3 & F\\
+\bottomrule\end{tabular}
+
+\smallskip\footnotesize F: zadanie użytkownika bez formularza; S: przestarzały zapis sekretów \texttt{\{\{secrets.*\}\}} zamiast \texttt{camunda.secrets}; O: model opisowy (\texttt{isExecutable="false"}), którego nie da się wdrożyć w silniku.
+\end{table}}

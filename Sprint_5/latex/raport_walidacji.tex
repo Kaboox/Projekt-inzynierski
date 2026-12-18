@@ -26,6 +26,7 @@ Model jest uznany za poprawny, gdy spełnia pięć warunków:
 Wszystkie ostrzeżenia dotyczą reguły \texttt{fake-join}: do aktywności wchodzi więcej niż jeden przepływ bez jawnej bramki. W BPMN działa to jak scalenie XOR i w zbadanych modelach nie powoduje zwielokrotnienia tokenu.
 \section{Wykonanie w silniku Camunda 8}
 \tabcamunda
+\tabmodeler
 Scenariusze obejmują ścieżkę główną, niepowodzenie na każdej bramce oraz przekroczenie limitów czasu. W testach limitów czasu i we wszystkich testach modeli Hotfix i Telemetria timery skrócono do 4 sekund, w osobnej wersji modelu z dopiskiem TEST. Wartości limitów w modelach pozostały bez zmian.
 
 Silnik nie zapisuje przepływów wychodzących z bramki zdarzeniowej. Uznano je za przebyte, gdy zakończyło się zdarzenie, do którego prowadzą.
@@ -49,7 +50,7 @@ Rozdzielenie AND, łączenie AND & model poprawny & brak problemów\\\bottomrule
 \item Każdą pulę zbadano osobno. Zakłada się, że oczekiwany komunikat może nadejść.
 \item Poziom 1 i potok CI/CD są modelami opisowymi (\texttt{isExecutable="false"}) i nie są przeznaczone do wdrożenia w silniku.
 \item Część zadań użytkownika nie ma przypisanych formularzy. Nie jest to błąd BPMN, ale reguły zgodności z Camunda 8.8 zgłaszają ostrzeżenia.
-\item Testy scenariuszowe wykonano w silniku Camunda 8 Run. Modele są ponadto na bieżąco sprawdzane w aplikacji Camunda Modeler wskazanej w Karcie Projektu; zrzuty z tej symulacji zostaną dołączone do dokumentacji.
+\item Testy scenariuszowe wykonano w silniku Camunda 8 Run. Wszystkie modele otwarto też w aplikacji Camunda Modeler 5.54.0 wskazanej w Karcie Projektu (tabela~\ref{tab:modeler}): 0 błędów w modelach wykonywalnych. Wbudowana symulacja tokenów nie jest w tej wersji dostępna dla diagramów Camunda 8.
 \end{itemize}
 \section{Odtworzenie wyników}
 \begin{itemize}
