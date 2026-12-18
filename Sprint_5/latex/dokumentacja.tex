@@ -175,19 +175,8 @@ Błędna ścieżka wywiadu objawowego & 1 & 3 & 3 & Weryfikacja konsultanta medy
 Opóźnienie przez brak odpowiedzi innego uczestnika & 3 & 1 & 3 & Timery z ponagleniem przy oczekiwaniu na komunikat\\\addlinespace
 Wydanie bez odbioru wizualnego & 2 & 2 & 4 & Bramka AND łącząca QA i Design QA\\\bottomrule
 \end{tabularx}\end{table}
-\chapter{Narzędzia i wykorzystanie AI}
-\section{Narzędzia}
+\chapter{Narzędzia}
 Camunda Modeler i Camunda 8 Run (modelowanie i wykonanie), Jira Cloud (integracja przez REST Connector), bpmnlint i bpmn-js (kontrola składni i rysunki), Python (analiza przepływu tokenów), \LaTeX{} (dokumentacja). Repozytorium: \url{https://github.com/Kaboox/Projekt-inzynierski}
-\section{Wykorzystanie AI}
-Przy projekcie użyto asystenta Claude (Anthropic). W sprincie 5 zakres był następujący:
-\begin{itemize}
-\item przegląd istniejących modeli i wykrycie błędów z tabeli~\ref{tab:bledy};
-\item przygotowanie poprawionych wersji Poziomów 1 i 2, trzech modeli UX oraz potoku CI/CD;
-\item opracowanie projektów modeli Rejection Loop, Telemetria i Hotfix;
-\item napisanie skryptów analizy przepływu tokenów i testów w silniku Camunda oraz wykonanie tych testów;
-\item przygotowanie roboczej wersji tej dokumentacji.
-\end{itemize}
-AI nie jest częścią opisywanego rozwiązania. W pozostałych sprintach AI służyło do wspierania procesów decyzyjnych i formatowania plików. Wyniki przejrzał zespół; modele sprawdzono w Camunda Modeler, a w sprincie 5 dodatkowo skryptem analizy przepływu tokenów i wykonaniem w Camunda 8 Run.
 \chapter{Podsumowanie}
 Powstał spójny zestaw 12 modeli na trzech poziomach, w tym brakujące procedury wyjątkowe. Wszystkie przechodzą kontrolę składni i przepływu tokenów, a siedem wykonano w silniku Camunda 8. Do zakończenia projektu pozostają: symulacja w Camunda Modeler, uwagi prowadzących, nagranie wideo i przeniesienie tekstu do szablonu instytutowego.
 \begin{thebibliography}{99}
